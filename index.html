@@ -949,11 +949,22 @@
 
     window.muatDataDariFirestore = async function(tampilkanNotif = false) {
       try {
-        const [snapPaket, snapSoal, snapRekap] = await Promise.all([
+        // Hemat kuota reads: ambil rekap_ujian hanya saat mode Admin aktif atau saat tombol Sinkron diklik
+        const isAdminAktif = !document.getElementById('viewAdmin')?.classList.contains('hidden');
+        const ambilRekap = isAdminAktif || tampilkanNotif;
+
+        const requests = [
           getDocs(collection(db, "paket_ujian")),
-          getDocs(collection(db, "soal_ujian")),
-          getDocs(collection(db, "rekap_ujian"))
-        ]);
+          getDocs(collection(db, "soal_ujian"))
+        ];
+        if (ambilRekap) {
+          requests.push(getDocs(collection(db, "rekap_ujian")));
+        }
+
+        const results = await Promise.all(requests);
+        const snapPaket = results[0];
+        const snapSoal = results[1];
+        const snapRekap = results[2] || null;
 
         const paketCloud = [];
         snapPaket.forEach((d) => paketCloud.push({ id: d.id, ...d.data() }));
@@ -962,7 +973,9 @@
         snapSoal.forEach((d) => soalCloud.push({ id: d.id, ...d.data() }));
 
         const rekapCloud = [];
-        snapRekap.forEach((d) => rekapCloud.push({ id: d.id, ...d.data() }));
+        if (snapRekap) {
+          snapRekap.forEach((d) => rekapCloud.push({ id: d.id, ...d.data() }));
+        }
 
         if (window.appData) {
           if (paketCloud.length > 0) {
@@ -988,7 +1001,7 @@
               .map(({ _idx, ...rest }) => rest);
           }
 
-          if (rekapCloud.length > 0) {
+          if (ambilRekap && rekapCloud.length > 0) {
             const petaRekap = new Map();
             rekapCloud.forEach((r) => petaRekap.set(r.id, r));
             window.appData.rekapList.forEach((r) => {
@@ -1272,11 +1285,9 @@
       }
     };
 
-    async function mulaiUjian(e) {
+    function mulaiUjian(e) {
       e.preventDefault();
-      if (typeof window.muatDataDariFirestore === 'function') {
-        await window.muatDataDariFirestore(false);
-      }
+      // Hemat kuota reads: gunakan data yang sudah dimuat saat halaman dibuka/disinkronkan
       const nama = document.getElementById('inputNamaSiswa').value.trim();
       const nisn = document.getElementById('inputNisnSiswa').value.trim();
       const paketId = document.getElementById('selectPaketSiswa').value;
@@ -2328,10 +2339,10 @@ TIPE: URAIAN`;
             appData.soalList.push(...daftarSoalBaru);
             normalisasiUrutanPaket(paketId);
             simpanData();
-            const soalTerurutSimpan = ambilSoalPaketTerurut(paketId);
+            // Hemat kuota writes: simpan hanya soal baru yang diimpor ke Firestore
             (async () => {
               if (typeof window.simpanSoalKeFirestore === 'function') {
-                for (const item of soalTerurutSimpan) {
+                for (const item of daftarSoalBaru) {
                   await window.simpanSoalKeFirestore(item);
                 }
               }
