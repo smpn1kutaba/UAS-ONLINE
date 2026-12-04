@@ -50,7 +50,7 @@
       </div>
       <div class="flex items-center gap-2">
         <span id="badgeSyncStatus" class="text-xs px-2.5 py-1 rounded-full bg-emerald-600/90 text-white font-medium">
-          Google Sheets Siap
+          Google Sheets Terhubung
         </span>
         <button id="btnOpenAdminModal" onclick="bukaModalLoginAdmin()" class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3.5 py-1.5 rounded-lg border border-white/25 transition">
           Panel Admin
@@ -170,7 +170,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Area Soal -->
         <div class="lg:col-span-2 bg-white rounded-xl shadow border border-slate-200 p-6 flex flex-col justify-between min-h-[420px]">
           <div>
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
@@ -197,7 +196,6 @@
           </div>
         </div>
 
-        <!-- Navigasi Nomor -->
         <div class="bg-white rounded-xl shadow border border-slate-200 p-5 h-fit">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-bold text-slate-800 text-sm">Navigasi Nomor Soal</h3>
@@ -247,7 +245,7 @@
         </div>
 
         <div id="statusKirimSheetSelesai" class="text-xs font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-lg p-2.5">
-          Mengirim data jawaban ke Google Sheets...
+          Menyimpan data jawaban ke Google Sheets...
         </div>
 
         <div class="flex flex-wrap justify-center gap-3 pt-2">
@@ -266,28 +264,24 @@
       <div class="bg-white rounded-xl shadow border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-blue-950">Dasbor Pengelola & Pengawas</h2>
-          <p class="text-xs text-slate-600">Panel Admin — UPTD SPF SMP N 1 KUTA BAHARU</p>
+          <p class="text-xs text-slate-600">Panel Admin (Penyimpanan Google Sheets) — UPTD SPF SMP N 1 KUTA BAHARU</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs bg-amber-100 text-amber-900 font-semibold px-3 py-1.5 rounded-lg">
             Antrean Kirim: <strong id="adminAntreanCount">0</strong>
           </span>
-          <button type="button" onclick="tarikDataDariGoogleSheets('semua', this)" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-semibold px-3 py-1.5 rounded-lg border border-indigo-200">
-            ↓ Tarik dari Sheets
+          <button onclick="muatDataDariSheets(true, true)" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold px-3 py-1.5 rounded-lg border border-emerald-200">
+            Sinkron Google Sheets
           </button>
-          <button type="button" onclick="segarkanSemuaDataAdmin()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold px-3 py-1.5 rounded-lg border border-emerald-200">
-            Segarkan Lokal
-          </button>
-          <button type="button" onclick="kirimUlangAntrean()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold px-3 py-1.5 rounded-lg border border-blue-200">
+          <button onclick="kirimUlangAntrean()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold px-3 py-1.5 rounded-lg border border-blue-200">
             Kirim Ulang Antrean
           </button>
-          <button type="button" onclick="keluarAdmin()" class="text-xs bg-red-600 hover:bg-red-700 text-white font-semibold px-3.5 py-1.5 rounded-lg">
+          <button onclick="keluarAdmin()" class="text-xs bg-red-600 hover:bg-red-700 text-white font-semibold px-3.5 py-1.5 rounded-lg">
             Keluar Admin
           </button>
         </div>
       </div>
 
-      <!-- Tab Navigasi Admin -->
       <div class="flex flex-wrap gap-2">
         <button onclick="bukaTabAdmin('tabPaket')" id="btn-tabPaket" class="tab-btn active px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Paket Ujian & Token</button>
         <button onclick="bukaTabAdmin('tabSoal')" id="btn-tabSoal" class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Bank Soal & Impor Teks (.txt)</button>
@@ -306,17 +300,11 @@
               <p class="text-xs text-slate-500">Pisahkan mata pelajaran berdasarkan hari ujian agar daftar pilihan siswa tidak menumpuk.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="tarikDataDariGoogleSheets('paket_soal', this)" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg shadow-sm">
-                ↓ Tarik Paket & Soal dari Sheets
-              </button>
               <button onclick="salinSemuaToken()" class="text-xs bg-blue-900 hover:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-lg">
                 Salin Semua Token
               </button>
               <button onclick="acakSemuaToken()" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg">
                 Acak Semua Token
-              </button>
-              <button type="button" onclick="uploadPaketDanSoalKeSheets('semua')" id="btnUploadSemuaKeSheets" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1">
-                <span>↑ Upload Semua Paket & Soal ke Google Sheets</span>
               </button>
             </div>
           </div>
@@ -383,26 +371,17 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-slate-900">Pilih Paket Ujian untuk Dikelola Soalnya</h3>
-              <p class="text-xs text-slate-500">Mendukung Pilihan Ganda, Jawaban Ketik Sendiri (Isian Singkat), dan Uraian + Foto + Impor Teks (.txt).</p>
+              <p class="text-xs text-slate-500">Mendukung Pilihan Ganda, Jawaban Ketik Sendiri, dan Uraian + Foto (tersimpan otomatis di Google Drive).</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="selectPaketKelolaSoal" onchange="renderDaftarSoalAdmin()" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold min-w-[260px]">
-                <option value="">-- Pilih Paket Ujian --</option>
-              </select>
-              <button type="button" onclick="tarikDataDariGoogleSheets('paket_soal', this)" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
-                ↓ Tarik Soal dari Sheets
-              </button>
-              <button type="button" onclick="uploadSoalPaketTerpilihKeSheets(this)" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-                ↑ Upload Paket & Soal Ini ke Google Sheets
-              </button>
-            </div>
+            <select id="selectPaketKelolaSoal" onchange="renderDaftarSoalAdmin()" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold min-w-[260px]">
+              <option value="">-- Pilih Paket Ujian --</option>
+            </select>
           </div>
 
-          <!-- Impor Teks (.txt) -->
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs text-blue-950 max-w-2xl">
               <p class="font-bold text-sm text-blue-900">Impor Soal dari File Teks (.txt)</p>
-              <p class="mt-0.5">Pisahkan setiap blok soal dengan baris kosong. Format: <code>SOAL: ...</code>, <code>TIPE: PG | ISIAN | URAIAN</code>, dan <code>A: ...</code> s.d <code>D: ...</code> (tanpa perlu menulis kunci di file `.txt`). Kunci jawaban bisa diklik langsung atau diisi massal setelah diimpor.</p>
+              <p class="mt-0.5">Pisahkan setiap blok soal dengan baris kosong. Format: <code>SOAL: ...</code>, <code>TIPE: PG | ISIAN | URAIAN</code>, dan <code>A: ...</code> s.d <code>D: ...</code>.</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="unduhContohFormatTeks()" class="px-3 py-2 rounded-lg bg-white border border-blue-300 text-blue-900 text-xs font-semibold hover:bg-blue-100">
@@ -415,7 +394,6 @@
             </div>
           </div>
 
-          <!-- Form Tambah Soal Manual -->
           <form onsubmit="simpanButirSoal(event)" class="border-t border-slate-200 pt-4 space-y-3">
             <h4 class="font-bold text-sm text-slate-800">Tambah Butir Soal Baru</h4>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -472,7 +450,7 @@
 
             <div id="blokKunciIsian" class="hidden">
               <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                Soal isian singkat / uraian akan dijawab bebas oleh siswa dan otomatis dikirim ke kolom <strong>Jawaban Esai</strong> pada Google Sheets (disertai nomor soal).
+                Soal isian singkat / uraian akan dijawab bebas oleh siswa dan otomatis dikirim ke kolom <strong>Jawaban Esai</strong> pada Google Sheets.
               </p>
             </div>
 
@@ -574,19 +552,13 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-slate-900">Rekap Nilai Pilihan Ganda & Jawaban Esai</h3>
-              <p class="text-xs text-slate-500">Data dikirim ke Google Sheets &amp; tersimpan lokal serta bisa ditarik dari Sheets atau diekspor ke Excel (.xlsx).</p>
+              <p class="text-xs text-slate-500">Data tersimpan langsung di Google Sheets dan bisa diekspor ke Excel (.xlsx).</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="tarikDataDariGoogleSheets('rekap', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
-                ↓ Tarik Rekap dari Sheets
-              </button>
-              <button type="button" onclick="renderTabelRekap()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
-                Segarkan Rekap
-              </button>
-              <button type="button" onclick="eksporRekapExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+              <button onclick="eksporRekapExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
                 Ekspor Excel (.xlsx)
               </button>
-              <button type="button" onclick="hapusSemuaRekap()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+              <button onclick="hapusSemuaRekap()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
                 Hapus Rekap Lokal
               </button>
             </div>
@@ -663,9 +635,11 @@
       <!-- TAB 6: PENGATURAN -->
       <div id="tabPengaturan" class="admin-tab hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4">
-          <h3 class="font-bold text-slate-900">Pengaturan Ujian & Google Sheets</h3>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950">
-            <strong>Google Sheets 2-Arah Aktif:</strong> Mendukung pengiriman (<em>upload</em>) rekap nilai, paket ujian, dan bank soal ke Google Sheets serta penarikan (<em>pull/GET</em>) data kembali dari Google Sheets ke aplikasi.
+          <h3 class="font-bold text-slate-900">Pengaturan Ujian & Koneksi Google Sheets</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Google Apps Script Web App *</label>
+            <input type="url" id="setUrlAppsScript" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <p class="text-xs text-slate-500 mt-1">Database utama paket soal, butir soal, dan rekap nilai siswa.</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Maksimal Keluar-Masuk Tab (Default: 3)</label>
@@ -678,26 +652,9 @@
               Siswa harus memasukkan kode token yang sesuai sebelum mulai ujian.
             </label>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Google Apps Script Web App (Google Sheets Tersambung)</label>
-            <input type="url" id="setUrlAppsScript" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-            <p class="text-xs text-slate-500 mt-1">Digunakan untuk menyimpan rekap nilai, meng-upload <strong>Paket Ujian</strong> &amp; <strong>Bank Soal</strong>, serta menarik data dari Google Sheets.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="simpanPengaturanSistem()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm px-4 py-2 rounded-lg">
-              Simpan Pengaturan
-            </button>
-            <button type="button" onclick="tarikDataDariGoogleSheets('semua', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2 rounded-lg">
-              ↓ Tarik Data dari Sheets
-            </button>
-            <button type="button" onclick="uploadPaketDanSoalKeSheets('semua', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-lg">
-              ↑ Upload Semua Paket & Soal ke Sheets
-            </button>
-            <button type="button" onclick="bukaModalKodeAppsScript()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs px-3 py-2 rounded-lg">
-              Lihat Kode Apps Script Sheets
-            </button>
-          </div>
-          <p id="statusUploadSheets" class="text-xs text-emerald-800 font-medium hidden"></p>
+          <button onclick="simpanPengaturanSistem()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm px-4 py-2 rounded-lg">
+            Simpan Pengaturan
+          </button>
         </div>
 
         <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4 h-fit">
@@ -718,26 +675,11 @@
             Perbarui Password Admin
           </button>
         </div>
-
-        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-3 lg:col-span-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-slate-900">Unduh File HTML Siap Tanam Soal (Dari Data Aktif)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Sekali klik untuk mengunduh file HTML baru yang sudah tertanam paket &amp; soal terbaru—siap langsung di-upload ke GitHub Pages.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="unduhHtmlTertanamSoal()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                Unduh HTML (Data Saat Ini)
-              </button>
-            </div>
-          </div>
-          <p id="statusUnduhHtmlSoal" class="text-xs text-slate-500"></p>
-        </div>
       </div>
     </section>
   </main>
 
-  <!-- MODAL LOGIN ADMIN -->
+  <!-- MODALS -->
   <div id="modalLoginAdmin" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -757,7 +699,6 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT PAKET UJIAN & TOKEN -->
   <div id="modalEditPaket" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -780,12 +721,10 @@
             <input type="text" id="editPaketHari" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran *</label>
           <input type="text" id="editPaketMapel" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Menit) *</label>
@@ -799,7 +738,6 @@
             </div>
           </div>
         </div>
-
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
           <button type="button" onclick="tutupModalEditPaket()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
           <button type="submit" class="px-5 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Simpan Perubahan</button>
@@ -808,7 +746,6 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT SOAL & ATUR KUNCI JAWABAN -->
   <div id="modalEditSoal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -879,7 +816,6 @@
     </div>
   </div>
 
-  <!-- MODAL PERINGATAN PELANGGARAN -->
   <div id="modalPeringatanTab" class="hidden fixed inset-0 bg-red-950/80 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border-4 border-red-600">
       <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl font-extrabold mx-auto">!</div>
@@ -895,7 +831,6 @@
     </div>
   </div>
 
-  <!-- MODAL DETAIL JAWABAN -->
   <div id="modalDetailJawaban" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -906,298 +841,23 @@
     </div>
   </div>
 
-  <!-- MODAL KODE GOOGLE APPS SCRIPT -->
-  <div id="modalKodeAppsScript" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <div>
-          <h3 class="font-bold text-lg text-slate-900">Kode Google Apps Script (2-Arah: Tarik &amp; Kirim Data Sheets)</h3>
-          <p class="text-xs text-slate-500">Salin dan tempel kode ini ke <strong>Ekstensi → Apps Script</strong> di Google Sheets Anda, lalu klik <strong>Terapkan (Deploy) → Web App</strong> (Akses: <em>Siapa saja / Anyone</em>).</p>
-        </div>
-        <button type="button" onclick="tutupModalKodeAppsScript()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
-      </div>
-      <div class="overflow-y-auto flex-1 bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono leading-relaxed">
-        <pre id="preKodeAppsScript" class="whitespace-pre-wrap select-all">function doGet(e) {
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var mode = (e && e.parameter && e.parameter.mode) ? String(e.parameter.mode) : 'semua';
-
-    var paketList = [];
-    var sheetPaket = ss.getSheetByName('Paket_Ujian');
-    if (sheetPaket && sheetPaket.getLastRow() > 1) {
-      var rowsPaket = sheetPaket.getDataRange().getValues();
-      for (var i = 1; i &lt; rowsPaket.length; i++) {
-        var r = rowsPaket[i];
-        if (!r[0]) continue;
-        paketList.push({
-          id: String(r[0]),
-          kelas: String(r[1] || ''),
-          hari: String(r[2] || ''),
-          mapel: String(r[3] || ''),
-          durasi: Number(r[4]) || 60,
-          token: String(r[5] || '').toUpperCase()
-        });
-      }
-    }
-
-    var soalList = [];
-    var sheetSoal = ss.getSheetByName('Bank_Soal');
-    if (sheetSoal && sheetSoal.getLastRow() > 1) {
-      var rowsSoal = sheetSoal.getDataRange().getValues();
-      for (var j = 1; j &lt; rowsSoal.length; j++) {
-        var s = rowsSoal[j];
-        if (!s[0] || !s[1]) continue;
-        soalList.push({
-          id: String(s[0]),
-          paketId: String(s[1]),
-          urutan: Number(s[5]) || j,
-          jenis: String(s[6] || 'PG').toUpperCase(),
-          pertanyaan: String(s[7] || ''),
-          opsiA: String(s[8] || ''),
-          opsiB: String(s[9] || ''),
-          opsiC: String(s[10] || ''),
-          opsiD: String(s[11] || ''),
-          kunci: String(s[12] || '').toUpperCase(),
-          imageData: ''
-        });
-      }
-    }
-
-    var rekapList = [];
-    if (mode === 'semua' || mode === 'rekap') {
-      var sheets = ss.getSheets();
-      var abaikan = { 'Paket_Ujian': true, 'Bank_Soal': true };
-      for (var k = 0; k &lt; sheets.length; k++) {
-        var sh = sheets[k];
-        var namaSheet = sh.getName();
-        if (abaikan[namaSheet] || sh.getLastRow() &lt;= 1) continue;
-        var dataSheet = sh.getDataRange().getValues();
-        var header = dataSheet[0].map(function(h) { return String(h).trim().toLowerCase(); });
-        var idxWaktu = header.indexOf('waktu');
-        var idxNama = header.indexOf('nama siswa');
-        var idxNisn = header.indexOf('nisn');
-        var idxKelas = header.indexOf('kelas');
-        var idxHari = header.indexOf('hari');
-        var idxMapel = header.indexOf('mata pelajaran');
-        var idxNilai = header.indexOf('nilai pilihan ganda');
-        var idxLanggar = header.indexOf('pelanggaran');
-        var idxEsai = header.indexOf('jawaban esai');
-
-        if (idxNama === -1 && idxNisn === -1) continue;
-        for (var rowIdx = 1; rowIdx &lt; dataSheet.length; rowIdx++) {
-          var row = dataSheet[rowIdx];
-          var namaVal = idxNama >= 0 ? String(row[idxNama] || '') : '';
-          var nisnVal = idxNisn >= 0 ? String(row[idxNisn] || '') : '';
-          if (!namaVal && !nisnVal) continue;
-          var waktuVal = idxWaktu >= 0 ? String(row[idxWaktu] || '') : '';
-          var kelasVal = idxKelas >= 0 ? String(row[idxKelas] || '') : '';
-          var hariVal = idxHari >= 0 ? String(row[idxHari] || '') : '';
-          var mapelVal = idxMapel >= 0 ? String(row[idxMapel] || '') : '';
-          var nilaiVal = idxNilai >= 0 ? String(row[idxNilai] || '-') : '-';
-          var langgarVal = idxLanggar >= 0 ? String(row[idxLanggar] || '0x') : '0x';
-          var esaiVal = idxEsai >= 0 ? String(row[idxEsai] || '-') : '-';
-          var matchLanggar = langgarVal.match(/(\d+)/);
-          var jmlLanggar = matchLanggar ? parseInt(matchLanggar[1], 10) : 0;
-          var statusVal = langgarVal.toLowerCase().indexOf('terkunci') !== -1
-            ? 'Terkunci (' + jmlLanggar + 'x Pelanggaran Tab)'
-            : (langgarVal.toLowerCase().indexOf('waktu habis') !== -1 ? 'Selesai Otomatis (Waktu Habis)' : 'Selesai Normal');
-
-          rekapList.push({
-            id: 'sheet-' + namaSheet + '-' + (rowIdx + 1) + '-' + Utilities.base64EncodeWebSafe(nisnVal + '-' + waktuVal).slice(0, 12),
-            waktu: waktuVal,
-            nama: namaVal,
-            nisn: nisnVal,
-            kelas: kelasVal,
-            hari: hariVal,
-            mapel: mapelVal,
-            nilaiPG: nilaiVal,
-            pelanggaran: langgarVal,
-            jumlahPelanggaran: jmlLanggar,
-            status: statusVal,
-            jawabanEsai: esaiVal,
-            rincianLengkap: ['Sumber: Google Sheets (' + namaSheet + ' baris ' + (rowIdx + 1) + ')']
-          });
-        }
-      }
-    }
-
-    var payload = {
-      status: 'success',
-      paketList: mode === 'rekap' ? [] : paketList,
-      soalList: mode === 'rekap' ? [] : soalList,
-      rekapList: mode === 'paket_soal' ? [] : rekapList
-    };
-
-    if (e && e.parameter && e.parameter.callback) {
-      return ContentService.createTextOutput(e.parameter.callback + '(' + JSON.stringify(payload) + ')')
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-    return ContentService.createTextOutput(JSON.stringify(payload))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var data = JSON.parse(e.postData.contents);
-    var action = data.action || 'simpan_rekap';
-
-    if (action === 'upload_paket_soal') {
-      var sheetPaket = ss.getSheetByName('Paket_Ujian') || ss.insertSheet('Paket_Ujian');
-      if (sheetPaket.getLastRow() === 0) {
-        sheetPaket.appendRow(['ID Paket', 'Kelas', 'Hari Ujian', 'Mata Pelajaran', 'Durasi (Menit)', 'Kode Token', 'Jumlah Soal', 'Waktu Upload']);
-        sheetPaket.getRange(1, 1, 1, 8).setFontWeight('bold');
-      }
-      var paketList = data.paketList || [];
-      var existingPaket = sheetPaket.getDataRange().getValues();
-      var paketRowMap = {};
-      for (var i = 1; i &lt; existingPaket.length; i++) {
-        paketRowMap[String(existingPaket[i][0])] = i + 1;
-      }
-      paketList.forEach(function(p) {
-        var rowData = [p.id, p.kelas, p.hari, p.mapel, p.durasi, p.token, p.jumlahSoal, data.waktuUpload || ''];
-        if (paketRowMap[p.id]) {
-          sheetPaket.getRange(paketRowMap[p.id], 1, 1, rowData.length).setValues([rowData]);
-        } else {
-          sheetPaket.appendRow(rowData);
-        }
-      });
-
-      var sheetSoal = ss.getSheetByName('Bank_Soal') || ss.insertSheet('Bank_Soal');
-      if (sheetSoal.getLastRow() === 0) {
-        sheetSoal.appendRow(['ID Soal', 'ID Paket', 'Kelas', 'Hari', 'Mata Pelajaran', 'No Urut', 'Jenis Soal', 'Pertanyaan', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Kunci Jawaban', 'Ada Gambar', 'Waktu Upload']);
-        sheetSoal.getRange(1, 1, 1, 15).setFontWeight('bold');
-      }
-      var soalList = data.soalList || [];
-      var existingSoal = sheetSoal.getDataRange().getValues();
-      var soalRowMap = {};
-      for (var j = 1; j &lt; existingSoal.length; j++) {
-        soalRowMap[String(existingSoal[j][0])] = j + 1;
-      }
-      soalList.forEach(function(s) {
-        var rowSoal = [
-          s.id, s.paketId, s.kelas || '', s.hari || '', s.mapel || '',
-          s.urutan || '', s.jenis || 'PG', s.pertanyaan || '',
-          s.opsiA || '', s.opsiB || '', s.opsiC || '', s.opsiD || '',
-          s.kunci || '', s.adaGambar ? 'Ya' : 'Tidak', data.waktuUpload || ''
-        ];
-        if (soalRowMap[s.id]) {
-          sheetSoal.getRange(soalRowMap[s.id], 1, 1, rowSoal.length).setValues([rowSoal]);
-        } else {
-          sheetSoal.appendRow(rowSoal);
-        }
-      });
-
-      return ContentService.createTextOutput(JSON.stringify({
-        status: 'success',
-        paketUploaded: paketList.length,
-        soalUploaded: soalList.length
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var sheetName = data.sheetName || 'Rekap_Nilai';
-    var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(['Waktu', 'Nama Siswa', 'NISN', 'Kelas', 'Hari', 'Mata Pelajaran', 'Nilai Pilihan Ganda', 'Pelanggaran', 'Jawaban Esai']);
-      sheet.getRange(1, 1, 1, 9).setFontWeight('bold');
-    }
-    sheet.appendRow([
-      data.waktu, data.nama, data.nisn, data.kelas, data.hari,
-      data.mapel, data.nilaiPG, data.pelanggaran, data.jawabanEsai
-    ]);
-    return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}</pre>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-        <button type="button" onclick="salinKodeAppsScript(this)" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold">
-          Salin Kode Script
-        </button>
-        <button type="button" onclick="tutupModalKodeAppsScript()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
-          Tutup
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'cbt_smpn1_kutabaharu_sheets_v3';
+    // ==================== KONFIGURASI GOOGLE SHEETS ====================
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI:
+    const DEFAULT_APPS_SCRIPT_URL = "";
+
+    const STORAGE_KEY = 'cbt_smpn1_kutabaharu_sheets_v1';
 
     const defaultData = {
       pengaturan: {
         passwordAdmin: 'admin123',
         batasTab: 3,
         wajibToken: true,
-        urlAppsScript: 'https://script.google.com/macros/s/AKfycbw1S8AOYdtG6aULoN3rhSTFtjmKyGWb3fKHt84bjyC_dRxUNYp7yzgzv9r32Qt8qVAbxA/exec',
+        urlAppsScript: DEFAULT_APPS_SCRIPT_URL,
         urlPublik: ''
       },
-      paketList: [
-        {
-          id: 'pkt-1795506119589',
-          kelas: 'VII (Tujuh)',
-          hari: 'Senin',
-          mapel: 'TULISAN ARAB MELAYU',
-          durasi: 60,
-          token: 'KKFPJ3'
-        },
-        {
-          id: 'pkt-1795506158939',
-          kelas: 'VIII (Delapan)',
-          hari: 'Senin',
-          mapel: 'TULISAN ARAB MELAYU',
-          durasi: 60,
-          token: 'AC5CM8'
-        }
-      ],
-      soalList: [
-        {
-          id: 'soal-1795506301674',
-          paketId: 'pkt-1795506119589',
-          urutan: 1,
-          jenis: 'PG',
-          imageData: '',
-          pertanyaan: 'Huruf Jawi untuk bunyi "pa" adalah...',
-          opsiA: 'ف',
-          opsiB: 'ب',
-          opsiC: 'ڤ',
-          opsiD: 'ت',
-          kunci: 'C'
-        },
-        {
-          id: 'soal-1795506430632',
-          paketId: 'pkt-1795506119589',
-          urutan: 2,
-          jenis: 'PG',
-          imageData: '',
-          pertanyaan: 'Huruf Jawi untuk bunyi "ca" adalah...',
-          opsiA: 'چ',
-          opsiB: 'ج',
-          opsiC: 'ح',
-          opsiD: 'خ',
-          kunci: 'A'
-        },
-        {
-          id: 'soal-1795506720227',
-          paketId: 'pkt-1795506158939',
-          urutan: 1,
-          jenis: 'ISIAN',
-          imageData: '',
-          pertanyaan: 'Siapa nama bupati Aceh Singkil?',
-          opsiA: '',
-          opsiB: '',
-          opsiC: '',
-          opsiD: '',
-          kunci: ''
-        }
-      ],
+      paketList: [],
+      soalList: [],
       rekapList: [],
       antreanKirim: []
     };
@@ -1206,9 +866,13 @@ function doPost(e) {
     let appData = rawStored ? {
       ...defaultData,
       ...rawStored,
-      pengaturan: { ...defaultData.pengaturan, ...(rawStored.pengaturan || {}) },
-      paketList: Array.isArray(rawStored.paketList) ? rawStored.paketList : defaultData.paketList,
-      soalList: Array.isArray(rawStored.soalList) ? rawStored.soalList : defaultData.soalList,
+      pengaturan: {
+        ...defaultData.pengaturan,
+        ...(rawStored.pengaturan || {}),
+        urlAppsScript: (rawStored.pengaturan && rawStored.pengaturan.urlAppsScript) || DEFAULT_APPS_SCRIPT_URL
+      },
+      paketList: Array.isArray(rawStored.paketList) ? rawStored.paketList : [],
+      soalList: Array.isArray(rawStored.soalList) ? rawStored.soalList : [],
       rekapList: Array.isArray(rawStored.rekapList) ? rawStored.rekapList : [],
       antreanKirim: Array.isArray(rawStored.antreanKirim) ? rawStored.antreanKirim : []
     } : defaultData;
@@ -1218,13 +882,93 @@ function doPost(e) {
       perbaruiBadgeSync();
     }
 
+    // ==================== API GOOGLE SHEETS ====================
+    function getGasUrl() {
+      return (appData.pengaturan.urlAppsScript || DEFAULT_APPS_SCRIPT_URL || '').trim();
+    }
+
+    async function postKeSheets(payload) {
+      const url = getGasUrl();
+      if (!url) return { ok: false, error: "URL Apps Script belum diatur" };
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.error("Gagal POST ke Google Sheets:", err);
+        return { ok: false, error: err.message };
+      }
+    }
+
+    async function muatDataDariSheets(tampilkanNotif = false, modeAdmin = false) {
+      const url = getGasUrl();
+      if (!url) {
+        perbaruiBadgeSync();
+        return;
+      }
+
+      const badge = document.getElementById('badgeSyncStatus');
+      badge.textContent = 'Menyinkronkan Sheets...';
+      badge.className = 'text-xs px-2.5 py-1 rounded-full bg-blue-500 text-white font-medium';
+
+      try {
+        const action = modeAdmin ? 'getAll' : 'getPublic';
+        const res = await fetch(`${url}?action=${action}&t=${Date.now()}`);
+        const json = await res.json();
+
+        if (!json.ok) throw new Error(json.error || 'Gagal memuat dari Sheets');
+
+        if (Array.isArray(json.paketList)) {
+          appData.paketList = json.paketList;
+        }
+
+        if (Array.isArray(json.soalList)) {
+          appData.soalList = json.soalList
+            .map((s, i) => ({
+              ...s,
+              _idx: i,
+              urutan: typeof s.urutan === 'number' && s.urutan > 0 ? s.urutan : 100000 + i
+            }))
+            .sort((a, b) => (a.urutan !== b.urutan ? a.urutan - b.urutan : a._idx - b._idx))
+            .map(({ _idx, ...rest }) => rest);
+        }
+
+        if (modeAdmin && Array.isArray(json.rekapList)) {
+          const petaRekap = new Map();
+          json.rekapList.forEach(r => petaRekap.set(r.id, r));
+          appData.rekapList.forEach(r => {
+            if (!petaRekap.has(r.id)) petaRekap.set(r.id, r);
+          });
+          appData.rekapList = Array.from(petaRekap.values());
+        }
+
+        simpanData();
+        segarkanSemuaDataAdmin();
+        perbaruiDropdownSiswaSetelahSync();
+
+        if (tampilkanNotif) {
+          alert(`Sinkronisasi Google Sheets berhasil: ${appData.paketList.length} paket, ${appData.soalList.length} soal.`);
+        }
+      } catch (err) {
+        console.error('Gagal memuat data dari Google Sheets:', err);
+        badge.textContent = 'Sheets Offline (Cache Lokal)';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500 text-blue-950 font-semibold';
+        if (tampilkanNotif) {
+          alert('Gagal memuat data dari Google Sheets. Periksa URL Apps Script & koneksi internet.');
+        }
+      }
+    }
+
     function ambilSoalPaketTerurut(paketId) {
       const daftar = (appData.soalList || []).filter(s => s.paketId === paketId);
       return daftar
         .map((s, idx) => ({
           ...s,
           _idxAsli: idx,
-          urutan: typeof s.urutan === 'number' ? s.urutan : idx + 1
+          urutan: typeof s.urutan === 'number' && s.urutan > 0 ? s.urutan : idx + 1
         }))
         .sort((a, b) => (a.urutan !== b.urutan ? a.urutan - b.urutan : a._idxAsli - b._idxAsli))
         .map(({ _idxAsli, ...rest }) => rest);
@@ -1234,9 +978,7 @@ function doPost(e) {
       const terurut = ambilSoalPaketTerurut(paketId);
       terurut.forEach((item, i) => {
         const target = appData.soalList.find(s => s.id === item.id);
-        if (target) {
-          target.urutan = i + 1;
-        }
+        if (target) target.urutan = i + 1;
       });
     }
 
@@ -1245,9 +987,9 @@ function doPost(e) {
     let fotoFormBase64 = '';
     let fotoEditBase64 = '';
 
+    // ==================== INISIALISASI ====================
     window.addEventListener('DOMContentLoaded', () => {
       simpanData();
-      perbaruiBadgeSync();
       terapkanPengaturanKeUI();
       if (window.location.protocol === 'file:') {
         document.getElementById('peringatanFileLokal').classList.remove('hidden');
@@ -1258,7 +1000,7 @@ function doPost(e) {
       }
       document.getElementById('inputUrlPublik').value = appData.pengaturan.urlPublik || '';
       perbaruiQrCode();
-      tarikDataDariGoogleSheets('paket_soal', null, true);
+      muatDataDariSheets(false, false);
     });
 
     function perbaruiBadgeSync() {
@@ -1266,11 +1008,14 @@ function doPost(e) {
       const countEl = document.getElementById('adminAntreanCount');
       if (countEl) countEl.textContent = appData.antreanKirim.length;
 
-      if (appData.antreanKirim.length > 0) {
-        badge.textContent = `Google Sheets (${appData.antreanKirim.length} Antrean)`;
+      if (!getGasUrl()) {
+        badge.textContent = 'URL Sheets Belum Diatur';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-red-500 text-white font-semibold';
+      } else if (appData.antreanKirim.length > 0) {
+        badge.textContent = `Sheets (${appData.antreanKirim.length} Antrean)`;
         badge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500 text-blue-950 font-semibold';
       } else {
-        badge.textContent = 'Google Sheets Siap';
+        badge.textContent = 'Google Sheets Terhubung';
         badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-600 text-white font-medium';
       }
     }
@@ -1281,7 +1026,7 @@ function doPost(e) {
       document.getElementById('labelToleransiPantau').textContent = `${batas} kali`;
       document.getElementById('setBatasTab').value = batas;
       document.getElementById('setWajibToken').checked = appData.pengaturan.wajibToken;
-      document.getElementById('setUrlAppsScript').value = appData.pengaturan.urlAppsScript || '';
+      document.getElementById('setUrlAppsScript').value = getGasUrl();
 
       const grupToken = document.getElementById('grupTokenSiswa');
       const inputToken = document.getElementById('inputTokenSiswa');
@@ -1291,242 +1036,6 @@ function doPost(e) {
       } else {
         grupToken.classList.add('hidden');
         inputToken.required = false;
-      }
-    }
-
-    // ==================== TARIK DATA (PULL / GET) DARI GOOGLE SHEETS ====================
-    function muatJsonpAppsScript(urlDenganQuery, timeoutMs = 12000) {
-      return new Promise((resolve, reject) => {
-        const namaCallback = 'cbSheets_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const scriptEl = document.createElement('script');
-        let selesai = false;
-
-        const bersihkan = () => {
-          if (scriptEl && scriptEl.parentNode) {
-            scriptEl.parentNode.removeChild(scriptEl);
-          }
-          try {
-            delete window[namaCallback];
-          } catch (e) {
-            window[namaCallback] = undefined;
-          }
-        };
-
-        const timer = setTimeout(() => {
-          if (!selesai) {
-            selesai = true;
-            bersihkan();
-            reject(new Error('Waktu habis saat menghubungi Google Apps Script (doGet).'));
-          }
-        }, timeoutMs);
-
-        window[namaCallback] = function(data) {
-          if (!selesai) {
-            selesai = true;
-            clearTimeout(timer);
-            bersihkan();
-            resolve(data);
-          }
-        };
-
-        scriptEl.onerror = function() {
-          if (!selesai) {
-            selesai = true;
-            clearTimeout(timer);
-            bersihkan();
-            reject(new Error('Gagal memuat respons dari Google Apps Script.'));
-          }
-        };
-
-        const pemisah = urlDenganQuery.indexOf('?') === -1 ? '?' : '&';
-        scriptEl.src = `${urlDenganQuery}${pemisah}callback=${encodeURIComponent(namaCallback)}&_t=${Date.now()}`;
-        document.body.appendChild(scriptEl);
-      });
-    }
-
-    function gabungPaketDariSheets(paketMasuk) {
-      if (!Array.isArray(paketMasuk) || paketMasuk.length === 0) return 0;
-      const petaLokal = new Map((appData.paketList || []).map(p => [p.id, p]));
-      let count = 0;
-
-      paketMasuk.forEach(p => {
-        if (!p || !p.id) return;
-        const lama = petaLokal.get(p.id);
-        petaLokal.set(p.id, {
-          id: String(p.id),
-          kelas: p.kelas || (lama ? lama.kelas : 'VII (Tujuh)'),
-          hari: p.hari || (lama ? lama.hari : 'Senin'),
-          mapel: (p.mapel || (lama ? lama.mapel : '')).toUpperCase(),
-          durasi: Number(p.durasi) || (lama ? lama.durasi : 60),
-          token: (p.token || (lama ? lama.token : buatTokenAcak())).toUpperCase()
-        });
-        count++;
-      });
-
-      appData.paketList = Array.from(petaLokal.values());
-      return count;
-    }
-
-    function gabungSoalDariSheets(soalMasuk) {
-      if (!Array.isArray(soalMasuk) || soalMasuk.length === 0) return 0;
-      const petaLokal = new Map((appData.soalList || []).map(s => [s.id, s]));
-      let count = 0;
-
-      soalMasuk.forEach((s, idx) => {
-        if (!s || !s.id || !s.paketId) return;
-        const lama = petaLokal.get(s.id);
-        const jenisValid = ['PG', 'ISIAN', 'URAIAN'].includes(String(s.jenis || '').toUpperCase())
-          ? String(s.jenis).toUpperCase()
-          : (lama ? lama.jenis : 'PG');
-
-        petaLokal.set(s.id, {
-          id: String(s.id),
-          paketId: String(s.paketId),
-          urutan: Number(s.urutan) || (lama ? lama.urutan : idx + 1),
-          jenis: jenisValid,
-          imageData: lama && lama.imageData ? lama.imageData : (s.imageData || ''),
-          pertanyaan: s.pertanyaan !== undefined ? String(s.pertanyaan) : (lama ? lama.pertanyaan : ''),
-          opsiA: s.opsiA !== undefined ? String(s.opsiA) : (lama ? lama.opsiA : ''),
-          opsiB: s.opsiB !== undefined ? String(s.opsiB) : (lama ? lama.opsiB : ''),
-          opsiC: s.opsiC !== undefined ? String(s.opsiC) : (lama ? lama.opsiC : ''),
-          opsiD: s.opsiD !== undefined ? String(s.opsiD) : (lama ? lama.opsiD : ''),
-          kunci: s.kunci !== undefined && String(s.kunci).trim() !== ''
-            ? String(s.kunci).trim().toUpperCase()
-            : (lama ? lama.kunci : '')
-        });
-        count++;
-      });
-
-      appData.soalList = Array.from(petaLokal.values());
-      const paketTerdampak = new Set(soalMasuk.map(s => s && s.paketId).filter(Boolean));
-      paketTerdampak.forEach(pid => normalisasiUrutanPaket(pid));
-      return count;
-    }
-
-    function gabungRekapDariSheets(rekapMasuk) {
-      if (!Array.isArray(rekapMasuk) || rekapMasuk.length === 0) return 0;
-      const petaRekap = new Map((appData.rekapList || []).map(r => [r.id, r]));
-      const sidikJariAda = new Set(
-        (appData.rekapList || []).map(r => `${r.waktu}|${r.nisn}|${r.kelas}|${r.mapel}`)
-      );
-      let count = 0;
-
-      rekapMasuk.forEach(r => {
-        if (!r) return;
-        const sidik = `${r.waktu || ''}|${r.nisn || ''}|${r.kelas || ''}|${r.mapel || ''}`;
-        if (r.id && petaRekap.has(r.id)) return;
-        if (sidikJariAda.has(sidik)) return;
-
-        const idBaru = r.id || ('sheet-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
-        petaRekap.set(idBaru, {
-          id: idBaru,
-          waktu: r.waktu || '',
-          nama: r.nama || '',
-          nisn: r.nisn || '',
-          kelas: r.kelas || '',
-          hari: r.hari || '',
-          mapel: r.mapel || '',
-          nilaiPG: r.nilaiPG || '-',
-          pelanggaran: r.pelanggaran || '0x',
-          jumlahPelanggaran: Number(r.jumlahPelanggaran) || 0,
-          status: r.status || 'Selesai Normal',
-          jawabanEsai: r.jawabanEsai || '-',
-          rincianLengkap: Array.isArray(r.rincianLengkap) ? r.rincianLengkap : ['Sumber: Google Sheets']
-        });
-        sidikJariAda.add(sidik);
-        count++;
-      });
-
-      appData.rekapList = Array.from(petaRekap.values());
-      return count;
-    }
-
-    function perbaruiDropdownSiswaSetelahTarik() {
-      const kelas = document.getElementById('selectKelasSiswa')?.value;
-      const hariLama = document.getElementById('selectHariSiswa')?.value;
-      const paketLama = document.getElementById('selectPaketSiswa')?.value;
-      if (!kelas) return;
-
-      filterHariSiswa();
-      if (hariLama) {
-        const selHari = document.getElementById('selectHariSiswa');
-        if ([...selHari.options].some(o => o.value === hariLama)) {
-          selHari.value = hariLama;
-          filterMapelSiswa();
-          if (paketLama) {
-            const selPaket = document.getElementById('selectPaketSiswa');
-            if ([...selPaket.options].some(o => o.value === paketLama)) {
-              selPaket.value = paketLama;
-              tampilkanInfoPaketSiswa();
-            }
-          }
-        }
-      }
-    }
-
-    async function tarikDataDariGoogleSheets(mode = 'semua', btnEl = null, diamDiam = false) {
-      const urlAppsScript = (appData.pengaturan.urlAppsScript || '').trim();
-      if (!urlAppsScript) {
-        if (!diamDiam) {
-          alert('URL Google Apps Script Web App belum diatur! Silakan isi URL Web App terlebih dahulu pada tab Pengaturan.');
-          bukaTabAdmin('tabPengaturan');
-        }
-        return;
-      }
-
-      const labelAsli = btnEl ? btnEl.innerHTML : '';
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = 'Menarik dari Sheets...';
-      }
-
-      const statusEl = document.getElementById('statusUploadSheets');
-      if (statusEl && !diamDiam) {
-        statusEl.textContent = 'Menarik data terbaru dari Google Sheets...';
-        statusEl.classList.remove('hidden');
-      }
-
-      try {
-        const pemisah = urlAppsScript.indexOf('?') === -1 ? '?' : '&';
-        const res = await muatJsonpAppsScript(`${urlAppsScript}${pemisah}mode=${encodeURIComponent(mode)}`);
-
-        if (!res || res.status === 'error') {
-          throw new Error(res && res.message ? res.message : 'Respons tidak valid dari Google Apps Script.');
-        }
-
-        const jmlPaket = gabungPaketDariSheets(res.paketList || []);
-        const jmlSoal = gabungSoalDariSheets(res.soalList || []);
-        const jmlRekap = gabungRekapDariSheets(res.rekapList || []);
-
-        simpanData();
-        perbaruiDropdownSiswaSetelahTarik();
-        if (!document.getElementById('viewAdmin').classList.contains('hidden')) {
-          segarkanSemuaDataAdmin();
-        }
-
-        const pesan = `Berhasil menarik data dari Google Sheets (${jmlPaket} paket, ${jmlSoal} soal, ${jmlRekap} rekap baru).`;
-        if (statusEl && !diamDiam) {
-          statusEl.textContent = pesan;
-          statusEl.classList.remove('hidden');
-        }
-        if (!diamDiam) {
-          alert(pesan);
-        }
-      } catch (err) {
-        console.error('Gagal menarik data dari Google Sheets:', err);
-        const pesanGagal = 'Gagal menarik data dari Google Sheets. Pastikan doGet(e) sudah ditambahkan pada Google Apps Script dan Web App sudah di-deploy ulang.';
-        if (statusEl && !diamDiam) {
-          statusEl.textContent = pesanGagal;
-          statusEl.classList.remove('hidden');
-        }
-        if (!diamDiam) {
-          alert(pesanGagal);
-        }
-      } finally {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.innerHTML = labelAsli;
-        }
       }
     }
 
@@ -1584,6 +1093,29 @@ function doPost(e) {
       box.classList.remove('hidden');
     }
 
+    function perbaruiDropdownSiswaSetelahSync() {
+      const kelas = document.getElementById('selectKelasSiswa')?.value;
+      const hariLama = document.getElementById('selectHariSiswa')?.value;
+      const paketLama = document.getElementById('selectPaketSiswa')?.value;
+      if (!kelas) return;
+
+      filterHariSiswa();
+      if (hariLama) {
+        const selHari = document.getElementById('selectHariSiswa');
+        if ([...selHari.options].some(o => o.value === hariLama)) {
+          selHari.value = hariLama;
+          filterMapelSiswa();
+          if (paketLama) {
+            const selPaket = document.getElementById('selectPaketSiswa');
+            if ([...selPaket.options].some(o => o.value === paketLama)) {
+              selPaket.value = paketLama;
+              tampilkanInfoPaketSiswa();
+            }
+          }
+        }
+      }
+    }
+
     function mulaiUjian(e) {
       e.preventDefault();
       const nama = document.getElementById('inputNamaSiswa').value.trim();
@@ -1597,7 +1129,7 @@ function doPost(e) {
         return;
       }
 
-      if (appData.pengaturan.wajibToken && tokenInput !== paket.token.toUpperCase()) {
+      if (appData.pengaturan.wajibToken && tokenInput !== String(paket.token).toUpperCase()) {
         alert('Kode Token Ujian tidak sesuai! Periksa kembali token dari pengawas.');
         return;
       }
@@ -1616,7 +1148,7 @@ function doPost(e) {
         jawaban: {},
         indexAktif: 0,
         pelanggaran: 0,
-        sisaDetik: paket.durasi * 60,
+        sisaDetik: (Number(paket.durasi) || 60) * 60,
         selesai: false
       };
 
@@ -1640,6 +1172,7 @@ function doPost(e) {
       mulaiTimerUjian();
     }
 
+    // ==================== PENGERJAAN SOAL & TIMER ====================
     function mulaiTimerUjian() {
       clearInterval(timerInterval);
       perbaruiTeksTimer();
@@ -1766,6 +1299,7 @@ function doPost(e) {
       }
     }
 
+    // ==================== ANTI-CURANG ====================
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && sesiUjian && !sesiUjian.selesai) {
         catatPelanggaranTab();
@@ -1814,6 +1348,7 @@ function doPost(e) {
       document.getElementById('ujianCounterPelanggaran').textContent = `${sesiUjian.pelanggaran} / ${batas}`;
     }
 
+    // ==================== PENGUMPULAN & SIMPAN KE GOOGLE SHEETS ====================
     function konfirmasiKumpulkanUjian() {
       const belum = sesiUjian.soalPaket.filter(s => !(sesiUjian.jawaban[s.id] || '').trim()).length;
       const pesan = belum > 0
@@ -1868,16 +1403,12 @@ function doPost(e) {
         ? `Benar: ${benarPG}, Salah: ${salahPG} (dari ${totalPG} soal)`
         : 'Tidak ada soal PG';
 
-      const teksJawabanEsai = daftarEsai.length > 0
-        ? daftarEsai.join(' | ')
-        : '-';
-
+      const teksJawabanEsai = daftarEsai.length > 0 ? daftarEsai.join(' | ') : '-';
       const teksPelanggaran = `${sesiUjian.pelanggaran}x (${statusAkhir})`;
       const waktuSelesai = formatWaktuIndonesia(new Date());
 
-      const nisnBersih = sesiUjian.nisn.replace(/[^a-zA-Z0-9_-]/g, '_');
       const hasilRecord = {
-        id: `hasil-${sesiUjian.paket.id}-${nisnBersih}-${Date.now()}`,
+        id: 'hasil-' + Date.now(),
         waktu: waktuSelesai,
         nama: sesiUjian.nama,
         nisn: sesiUjian.nisn,
@@ -1893,7 +1424,7 @@ function doPost(e) {
         jumlahPelanggaran: sesiUjian.pelanggaran,
         status: statusAkhir,
         jawabanEsai: teksJawabanEsai,
-        rincianLengkap: rincianLengkap
+        rincianLengkap
       };
 
       appData.rekapList.unshift(hasilRecord);
@@ -1935,41 +1466,16 @@ function doPost(e) {
 
     async function kirimHasilUjian(record) {
       const statusEl = document.getElementById('statusKirimSheetSelesai');
-      const urlAppsScript = (appData.pengaturan.urlAppsScript || '').trim();
+      statusEl.textContent = 'Menyimpan hasil ujian ke Google Sheets...';
 
-      if (!urlAppsScript) {
-        statusEl.textContent = 'URL Google Apps Script belum diatur. Data tersimpan di antrean lokal perangkat.';
-        return;
-      }
+      const res = await postKeSheets({ action: 'saveRekap', record });
 
-      statusEl.textContent = 'Mengirim hasil ujian ke Google Sheets...';
-
-      try {
-        await fetch(urlAppsScript, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'simpan_rekap',
-            waktu: record.waktu,
-            nama: record.nama,
-            nisn: record.nisn,
-            kelas: record.kelas,
-            hari: record.hari,
-            mapel: record.mapel,
-            nilaiPG: record.nilaiPG,
-            pelanggaran: record.pelanggaran,
-            jawabanEsai: record.jawabanEsai,
-            sheetName: `${record.kelas} - ${record.mapel}`
-          })
-        });
-
+      if (res && res.ok) {
         appData.antreanKirim = appData.antreanKirim.filter(item => item.id !== record.id);
         simpanData();
-        statusEl.textContent = 'Berhasil dikirim ke Google Sheets!';
-      } catch (e) {
-        console.error('Gagal mengirim ke Google Apps Script:', e);
-        statusEl.textContent = 'Gagal mengirim ke Google Sheets. Tersimpan di antrean lokal; klik "Kirim Ulang" untuk mencoba lagi.';
+        statusEl.textContent = 'Berhasil disimpan ke Google Sheets!';
+      } else {
+        statusEl.textContent = 'Tersimpan di antrean lokal perangkat. Klik "Kirim Ulang ke Google Sheets" untuk mencoba lagi.';
       }
     }
 
@@ -1983,10 +1489,7 @@ function doPost(e) {
       for (const item of salinanAntrean) {
         await kirimHasilUjian(item);
       }
-      if (!document.getElementById('viewAdmin').classList.contains('hidden')) {
-        segarkanSemuaDataAdmin();
-      }
-      alert('Proses kirim ulang antrean ke Google Sheets selesai.');
+      alert('Proses kirim ulang antrean selesai.');
     }
 
     function kembaliKePortal() {
@@ -2018,7 +1521,7 @@ function doPost(e) {
         document.getElementById('btnOpenAdminModal').classList.add('hidden');
         document.getElementById('viewAdmin').classList.remove('hidden');
         segarkanSemuaDataAdmin();
-        tarikDataDariGoogleSheets('semua', null, true);
+        muatDataDariSheets(false, true);
       } else {
         alert('Password Admin salah!');
       }
@@ -2036,9 +1539,6 @@ function doPost(e) {
       document.getElementById(tabId).classList.remove('hidden');
       document.getElementById('btn-' + tabId).classList.add('active');
       segarkanSemuaDataAdmin();
-      if (tabId === 'tabRekap' || tabId === 'tabPantau') {
-        tarikDataDariGoogleSheets('rekap', null, true);
-      }
     }
 
     function segarkanSemuaDataAdmin() {
@@ -2049,6 +1549,7 @@ function doPost(e) {
       perbaruiBadgeSync();
     }
 
+    // --- Manajemen Paket & Salin Token ---
     function buatTokenAcak() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = '';
@@ -2107,7 +1608,7 @@ function doPost(e) {
       salinTeksKeClipboard(`DAFTAR TOKEN UJIAN CBT\n=====================\n${daftarTeks}`);
     }
 
-    function simpanPaketBaru(e) {
+    async function simpanPaketBaru(e) {
       e.preventDefault();
       const paket = {
         id: 'pkt-' + Date.now(),
@@ -2122,6 +1623,7 @@ function doPost(e) {
       e.target.reset();
       document.getElementById('adminPaketDurasi').value = 60;
       segarkanSemuaDataAdmin();
+      await postKeSheets({ action: 'savePaket', paket });
     }
 
     function bukaModalEditPaket(id) {
@@ -2142,7 +1644,7 @@ function doPost(e) {
       document.getElementById('modalEditPaket').classList.add('hidden');
     }
 
-    function simpanPerubahanEditPaket(e) {
+    async function simpanPerubahanEditPaket(e) {
       e.preventDefault();
       const id = document.getElementById('editPaketId').value;
       const idx = appData.paketList.findIndex(p => p.id === id);
@@ -2160,23 +1662,26 @@ function doPost(e) {
       simpanData();
       tutupModalEditPaket();
       segarkanSemuaDataAdmin();
+      await postKeSheets({ action: 'savePaket', paket: appData.paketList[idx] });
     }
 
-    function acakSemuaToken() {
+    async function acakSemuaToken() {
       if (!confirm('Acak ulang kode token untuk semua paket ujian?')) return;
-      appData.paketList.forEach(p => {
+      for (const p of appData.paketList) {
         p.token = buatTokenAcak();
-      });
+        await postKeSheets({ action: 'savePaket', paket: p });
+      }
       simpanData();
       renderTabelPaket();
     }
 
-    function hapusPaket(id) {
+    async function hapusPaket(id) {
       if (!confirm('Hapus paket ujian ini beserta seluruh soal di dalamnya?')) return;
       appData.paketList = appData.paketList.filter(p => p.id !== id);
       appData.soalList = appData.soalList.filter(s => s.paketId !== id);
       simpanData();
       segarkanSemuaDataAdmin();
+      await postKeSheets({ action: 'deletePaket', paketId: id });
     }
 
     function renderTabelPaket() {
@@ -2205,7 +1710,6 @@ function doPost(e) {
           <td class="py-2.5 px-3">${jml} Soal</td>
           <td class="py-2.5 px-3"><span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">Aktif</span></td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
-            <button type="button" onclick="uploadPaketDanSoalKeSheets('${p.id}', this)" title="Upload paket & soal ini ke Google Sheets" class="text-xs px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Upload Sheets</button>
             <button type="button" onclick="bukaModalEditPaket('${p.id}')" class="text-xs px-2.5 py-1 rounded bg-blue-900 hover:bg-blue-800 text-white font-semibold">Edit</button>
             <button type="button" onclick="hapusPaket('${p.id}')" class="text-xs text-red-600 hover:underline font-semibold">Hapus</button>
           </td>
@@ -2214,6 +1718,7 @@ function doPost(e) {
       });
     }
 
+    // --- Bank Soal & Atur Kunci Jawaban Simpel ---
     function perbaruiDropdownPaketAdmin() {
       const sel = document.getElementById('selectPaketKelolaSoal');
       const valLama = sel.value;
@@ -2268,7 +1773,7 @@ function doPost(e) {
       hapusFotoForm();
     }
 
-    function simpanButirSoal(e) {
+    async function simpanButirSoal(e) {
       e.preventDefault();
       const paketId = document.getElementById('selectPaketKelolaSoal').value;
       if (!paketId) {
@@ -2300,17 +1805,25 @@ function doPost(e) {
       bersihkanFormSoal();
       renderDaftarSoalAdmin();
       renderTabelPaket();
+
+      const res = await postKeSheets({ action: 'saveSoal', soal: soalBaru });
+      if (res && res.ok && res.imageUrl) {
+        soalBaru.imageData = res.imageUrl;
+        simpanData();
+        renderDaftarSoalAdmin();
+      }
     }
 
-    function aturKunciCepat(soalId, hurufKunci) {
+    async function aturKunciCepat(soalId, hurufKunci) {
       const soal = appData.soalList.find(s => s.id === soalId);
       if (!soal || soal.jenis !== 'PG') return;
       soal.kunci = hurufKunci;
       simpanData();
       renderDaftarSoalAdmin();
+      await postKeSheets({ action: 'saveSoal', soal });
     }
 
-    function terapkanKunciMassal() {
+    async function terapkanKunciMassal() {
       const paketId = document.getElementById('selectPaketKelolaSoal').value;
       if (!paketId) return;
 
@@ -2327,19 +1840,23 @@ function doPost(e) {
       }
 
       const jumlahDiisi = Math.min(raw.length, daftarPG.length);
+      const soalDiubah = [];
       for (let i = 0; i < jumlahDiisi; i++) {
         const target = appData.soalList.find(s => s.id === daftarPG[i].id);
         if (target) {
           target.kunci = raw[i];
+          soalDiubah.push(target);
         }
       }
 
       simpanData();
       document.getElementById('inputKunciMassal').value = '';
       renderDaftarSoalAdmin();
+      await postKeSheets({ action: 'saveBulkSoal', soalList: soalDiubah });
       alert(`Berhasil menerapkan ${jumlahDiisi} kunci jawaban pada soal Pilihan Ganda.`);
     }
 
+    // --- Edit Soal ---
     function bukaModalEditSoal(id) {
       const soal = appData.soalList.find(s => s.id === id);
       if (!soal) return;
@@ -2398,7 +1915,7 @@ function doPost(e) {
       document.getElementById('boxPreviewFotoEdit').classList.add('hidden');
     }
 
-    function simpanPerubahanEditSoal(e) {
+    async function simpanPerubahanEditSoal(e) {
       e.preventDefault();
       const id = document.getElementById('editSoalId').value;
       const idx = appData.soalList.findIndex(s => s.id === id);
@@ -2427,9 +1944,16 @@ function doPost(e) {
       simpanData();
       tutupModalEditSoal();
       renderDaftarSoalAdmin();
+
+      const res = await postKeSheets({ action: 'saveSoal', soal: appData.soalList[idx] });
+      if (res && res.ok && res.imageUrl) {
+        appData.soalList[idx].imageData = res.imageUrl;
+        simpanData();
+        renderDaftarSoalAdmin();
+      }
     }
 
-    function hapusSoal(id) {
+    async function hapusSoal(id) {
       if (!confirm('Hapus butir soal ini?')) return;
       const target = appData.soalList.find(s => s.id === id);
       const paketId = target ? target.paketId : null;
@@ -2438,6 +1962,7 @@ function doPost(e) {
       simpanData();
       renderDaftarSoalAdmin();
       renderTabelPaket();
+      await postKeSheets({ action: 'deleteSoal', soalId: id });
     }
 
     function renderDaftarSoalAdmin() {
@@ -2556,7 +2081,7 @@ TIPE: URAIAN`;
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function(ev) {
+      reader.onload = async function(ev) {
         try {
           const isiTeks = ev.target.result.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
           const blokList = isiTeks.split(/\n\s*\n/);
@@ -2603,11 +2128,12 @@ TIPE: URAIAN`;
             appData.soalList.push(...daftarSoalBaru);
             normalisasiUrutanPaket(paketId);
             simpanData();
+            await postKeSheets({ action: 'saveBulkSoal', soalList: daftarSoalBaru });
           }
 
           renderDaftarSoalAdmin();
           renderTabelPaket();
-          alert(`Berhasil mengimpor ${berhasil} butir soal dari file teks (.txt) sesuai urutan.\nSilakan masukkan kunci jawaban langsung pada daftar soal atau gunakan kolom Input Kunci Massal.`);
+          alert(`Berhasil mengimpor ${berhasil} butir soal dari file teks (.txt) ke Google Sheets.\nSilakan masukkan kunci jawaban langsung pada daftar soal atau gunakan kolom Input Kunci Massal.`);
           e.target.value = '';
         } catch (err) {
           console.error(err);
@@ -2620,6 +2146,7 @@ TIPE: URAIAN`;
       reader.readAsText(file, 'UTF-8');
     }
 
+    // --- Pemantauan & Pelanggaran ---
     function bunyikanAlarmPengawas() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2635,7 +2162,7 @@ TIPE: URAIAN`;
     function renderTabelPantau() {
       const total = appData.rekapList.length;
       const adaPelanggaran = appData.rekapList.filter(r => r.jumlahPelanggaran > 0).length;
-      const terkunci = appData.rekapList.filter(r => r.status.toLowerCase().includes('terkunci')).length;
+      const terkunci = appData.rekapList.filter(r => String(r.status).toLowerCase().includes('terkunci')).length;
       const normal = appData.rekapList.filter(r => r.status === 'Selesai Normal').length;
 
       document.getElementById('statTotalTercatat').textContent = total;
@@ -2665,6 +2192,7 @@ TIPE: URAIAN`;
       });
     }
 
+    // --- Rekap Nilai ---
     function renderTabelRekap() {
       const fKelas = document.getElementById('filterRekapKelas').value;
       const fHari = document.getElementById('filterRekapHari').value;
@@ -2689,7 +2217,7 @@ TIPE: URAIAN`;
         if (fKelas && r.kelas !== fKelas) return false;
         if (fHari && r.hari !== fHari) return false;
         if (fMapel && r.mapel !== fMapel) return false;
-        if (fCari && !r.nama.toLowerCase().includes(fCari) && !r.nisn.toLowerCase().includes(fCari)) return false;
+        if (fCari && !String(r.nama).toLowerCase().includes(fCari) && !String(r.nisn).toLowerCase().includes(fCari)) return false;
         return true;
       });
 
@@ -2771,6 +2299,7 @@ TIPE: URAIAN`;
       renderTabelPantau();
     }
 
+    // --- Barcode & Pengaturan ---
     function perbaruiQrCode() {
       const url = document.getElementById('inputUrlPublik').value.trim();
       appData.pengaturan.urlPublik = url;
@@ -2796,7 +2325,8 @@ TIPE: URAIAN`;
       appData.pengaturan.urlAppsScript = document.getElementById('setUrlAppsScript').value.trim();
       simpanData();
       terapkanPengaturanKeUI();
-      alert('Pengaturan berhasil disimpan!');
+      perbaruiBadgeSync();
+      muatDataDariSheets(true, true);
     }
 
     function gantiPasswordAdmin() {
@@ -2825,230 +2355,7 @@ TIPE: URAIAN`;
       alert('Password admin berhasil diperbarui!');
     }
 
-    function bangunPayloadDefaultData() {
-      return {
-        pengaturan: {
-          passwordAdmin: appData.pengaturan.passwordAdmin || 'admin123',
-          batasTab: appData.pengaturan.batasTab || 3,
-          wajibToken: appData.pengaturan.wajibToken !== false,
-          urlAppsScript: appData.pengaturan.urlAppsScript || 'https://script.google.com/macros/s/AKfycbw1S8AOYdtG6aULoN3rhSTFtjmKyGWb3fKHt84bjyC_dRxUNYp7yzgzv9r32Qt8qVAbxA/exec',
-          urlPublik: appData.pengaturan.urlPublik || ''
-        },
-        paketList: appData.paketList || [],
-        soalList: appData.soalList || [],
-        rekapList: [],
-        antreanKirim: []
-      };
-    }
-
-    function unduhHtmlTertanamSoal() {
-      const statusEl = document.getElementById('statusUnduhHtmlSoal');
-      try {
-        const payload = bangunPayloadDefaultData();
-        const serialized = JSON.stringify(payload, null, 2).replace(/<\/script>/gi, '<\\/script>');
-        const replacementBlock = `const defaultData = ${serialized};`;
-
-        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const startIdx = fullHtml.indexOf('const defaultData = {');
-        if (startIdx === -1) {
-          alert('Blok const defaultData tidak ditemukan di dokumen.');
-          return;
-        }
-
-        let braceDepth = 0;
-        let inString = false;
-        let stringChar = '';
-        let escaped = false;
-        let endIdx = -1;
-
-        for (let i = fullHtml.indexOf('{', startIdx); i < fullHtml.length; i++) {
-          const ch = fullHtml[i];
-          if (inString) {
-            if (escaped) {
-              escaped = false;
-            } else if (ch === '\\') {
-              escaped = true;
-            } else if (ch === stringChar) {
-              inString = false;
-            }
-          } else {
-            if (ch === '"' || ch === "'" || ch === '`') {
-              inString = true;
-              stringChar = ch;
-            } else if (ch === '{') {
-              braceDepth++;
-            } else if (ch === '}') {
-              braceDepth--;
-              if (braceDepth === 0) {
-                endIdx = fullHtml[i + 1] === ';' ? i + 2 : i + 1;
-                break;
-              }
-            }
-          }
-        }
-
-        if (endIdx === -1) {
-          alert('Gagal menemukan akhir blok const defaultData.');
-          return;
-        }
-
-        const htmlBaru = fullHtml.slice(0, startIdx) + replacementBlock + fullHtml.slice(endIdx);
-        const blob = new Blob([htmlBaru], { type: 'text/html;charset=utf-8' });
-        const urlBlob = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = urlBlob;
-        link.download = 'index.html';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(urlBlob), 2000);
-
-        if (statusEl) {
-          statusEl.textContent = `Berhasil mengunduh index.html dengan ${payload.paketList.length} paket dan ${payload.soalList.length} soal tertanam.`;
-        }
-      } catch (err) {
-        console.error(err);
-        if (statusEl) statusEl.textContent = 'Gagal membuat file HTML.';
-        alert('Terjadi kesalahan saat membuat file HTML tertanam soal.');
-      }
-    }
-
-    function bukaModalKodeAppsScript() {
-      document.getElementById('modalKodeAppsScript').classList.remove('hidden');
-    }
-
-    function tutupModalKodeAppsScript() {
-      document.getElementById('modalKodeAppsScript').classList.add('hidden');
-    }
-
-    function salinKodeAppsScript(btnEl) {
-      const kode = document.getElementById('preKodeAppsScript').textContent;
-      salinTeksKeClipboard(kode, btnEl, 'Salin Kode Script');
-    }
-
-    function uploadSoalPaketTerpilihKeSheets(btnEl) {
-      const paketId = document.getElementById('selectPaketKelolaSoal').value;
-      if (!paketId) {
-        alert('Silakan pilih paket ujian terlebih dahulu pada dropdown di samping!');
-        return;
-      }
-      uploadPaketDanSoalKeSheets(paketId, btnEl);
-    }
-
-    async function uploadPaketDanSoalKeSheets(targetPaketId = 'semua', btnEl = null) {
-      const urlAppsScript = (appData.pengaturan.urlAppsScript || '').trim();
-      if (!urlAppsScript) {
-        alert('URL Google Apps Script Web App belum diatur! Silakan isi URL Web App terlebih dahulu pada tab Pengaturan.');
-        bukaTabAdmin('tabPengaturan');
-        return;
-      }
-
-      let paketTerpilih = [];
-      if (targetPaketId === 'semua') {
-        paketTerpilih = [...(appData.paketList || [])];
-      } else {
-        const p = (appData.paketList || []).find(item => item.id === targetPaketId);
-        if (p) paketTerpilih = [p];
-      }
-
-      if (paketTerpilih.length === 0) {
-        alert('Tidak ada paket ujian yang dapat di-upload.');
-        return;
-      }
-
-      const paketPayload = paketTerpilih.map(p => {
-        const soalPkt = ambilSoalPaketTerurut(p.id);
-        return {
-          id: p.id,
-          kelas: p.kelas,
-          hari: p.hari,
-          mapel: p.mapel,
-          durasi: p.durasi,
-          token: p.token,
-          jumlahSoal: soalPkt.length
-        };
-      });
-
-      const soalPayload = [];
-      paketTerpilih.forEach(p => {
-        const soalPkt = ambilSoalPaketTerurut(p.id);
-        soalPkt.forEach((s, idx) => {
-          soalPayload.push({
-            id: s.id,
-            paketId: p.id,
-            kelas: p.kelas,
-            hari: p.hari,
-            mapel: p.mapel,
-            urutan: typeof s.urutan === 'number' ? s.urutan : idx + 1,
-            jenis: s.jenis || 'PG',
-            pertanyaan: s.pertanyaan || '',
-            opsiA: s.opsiA || '',
-            opsiB: s.opsiB || '',
-            opsiC: s.opsiC || '',
-            opsiD: s.opsiD || '',
-            kunci: s.kunci || '',
-            adaGambar: Boolean(s.imageData)
-          });
-        });
-      });
-
-      const labelAsli = btnEl ? btnEl.innerHTML : '';
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = 'Mengupload ke Sheets...';
-      }
-
-      const statusEl = document.getElementById('statusUploadSheets');
-      if (statusEl) {
-        statusEl.textContent = `Mengirim ${paketPayload.length} paket dan ${soalPayload.length} butir soal ke Google Sheets...`;
-        statusEl.classList.remove('hidden');
-      }
-
-      const waktuUpload = formatWaktuIndonesia(new Date());
-
-      try {
-        const BATCH_SIZE = 100;
-        const totalBatch = Math.max(1, Math.ceil(soalPayload.length / BATCH_SIZE));
-
-        for (let b = 0; b < totalBatch; b++) {
-          const sliceSoal = soalPayload.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
-          const payload = {
-            action: 'upload_paket_soal',
-            waktuUpload: waktuUpload,
-            paketList: b === 0 ? paketPayload : [],
-            soalList: sliceSoal
-          };
-
-          await fetch(urlAppsScript, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-        }
-
-        const pesanSukses = `Berhasil meng-upload ${paketPayload.length} paket ujian dan ${soalPayload.length} butir soal ke Google Sheets (tab Paket_Ujian & Bank_Soal)!`;
-        if (statusEl) {
-          statusEl.textContent = pesanSukses;
-          statusEl.classList.remove('hidden');
-        }
-        alert(pesanSukses);
-      } catch (err) {
-        console.error('Gagal upload paket & soal ke Google Sheets:', err);
-        const pesanGagal = 'Gagal mengirim data ke Google Sheets. Periksa koneksi internet atau URL Google Apps Script.';
-        if (statusEl) {
-          statusEl.textContent = pesanGagal;
-          statusEl.classList.remove('hidden');
-        }
-        alert(pesanGagal);
-      } finally {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.innerHTML = labelAsli;
-        }
-      }
-    }
-
+    // ==================== HELPER ====================
     function formatWaktuIndonesia(date) {
       const dd = String(date.getDate()).padStart(2, '0');
       const mm = String(date.getMonth() + 1).padStart(2, '0');
