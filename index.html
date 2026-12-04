@@ -1,4 +1,1310 @@
-reject(new Error('File bukan gambar yang valid.'));
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ujian Akhir Semester Berbasis Online - UPTD SPF SMP N 1 KUTA BAHARU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .tab-btn.active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+    @media print {
+      body { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-blue-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-lg bg-amber-400 text-blue-950 flex items-center justify-center shadow" title="Lambang Topi SMP">
+          <svg viewBox="0 0 64 48" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 27C12 15.5 21 9 32 9C43 9 52 15.5 52 27H12Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+            <path d="M32 9V27" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M22 12C20 17 19 22 19 27" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M42 12C44 17 45 22 45 27" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="32" cy="19.5" r="3.8" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+            <path d="M9 27H55L59 33.5C50 36.5 14 36.5 5 33.5L9 27Z" fill="#172554" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-blue-200 font-semibold">UPTD SPF SMP N 1 KUTA BAHARU</p>
+          <h1 class="text-lg md:text-xl font-bold leading-tight">UJIAN AKHIR SEMESTER BERBASIS ONLINE</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="badgeSyncStatus" class="text-xs px-2.5 py-1 rounded-full bg-emerald-600/90 text-white font-medium">
+          Google Sheets Siap
+        </span>
+        <button id="btnOpenAdminModal" onclick="bukaModalLoginAdmin()" class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3.5 py-1.5 rounded-lg border border-white/25 transition">
+          Panel Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 1. PORTAL PESERTA DIDIK ==================== -->
+    <section id="viewLoginSiswa" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-5 text-white">
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-amber-400 text-blue-950 px-2.5 py-0.5 rounded mb-1">Portal Peserta Didik</span>
+          <h2 class="text-xl font-bold">UPTD SPF SMP N 1 KUTA BAHARU</h2>
+          <p class="text-sm text-blue-100 mt-1">Silakan lengkapi identitas, pilih kelas, hari ujian, mata pelajaran, dan kode token yang diberikan pengawas.</p>
+        </div>
+
+        <form id="formMulaiUjian" onsubmit="mulaiUjian(event)" class="p-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap Siswa <span class="text-red-600">*</span></label>
+              <input type="text" id="inputNamaSiswa" required placeholder="Masukkan nama lengkap..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">NISN / Nomor Peserta <span class="text-red-600">*</span></label>
+              <input type="text" id="inputNisnSiswa" required placeholder="Contoh: 0091234567" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Pilih Kelas <span class="text-red-600">*</span></label>
+              <select id="selectKelasSiswa" onchange="filterHariSiswa()" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                <option value="">-- Pilih Kelas --</option>
+                <option value="VII (Tujuh)">VII (Tujuh)</option>
+                <option value="VIII (Delapan)">VIII (Delapan)</option>
+                <option value="IX (Sembilan)">IX (Sembilan)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Hari Ujian <span class="text-red-600">*</span></label>
+              <select id="selectHariSiswa" onchange="filterMapelSiswa()" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                <option value="">-- Pilih Hari --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Pilih Paket Ujian / Mapel <span class="text-red-600">*</span></label>
+              <select id="selectPaketSiswa" onchange="tampilkanInfoPaketSiswa()" required class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-600 outline-none">
+                <option value="">-- Pilih Mapel --</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="boxInfoPaket" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div>
+              <span class="text-slate-600">Durasi Ujian:</span>
+              <strong id="infoDurasiPaket" class="text-blue-900 ml-1">-</strong>
+            </div>
+            <div>
+              <span class="text-slate-600">Jumlah Soal:</span>
+              <strong id="infoJumlahSoalPaket" class="text-blue-900 ml-1">-</strong>
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Aktif</span>
+            </div>
+          </div>
+
+          <div id="grupTokenSiswa">
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Kode Token Ujian <span class="text-red-600">*</span></label>
+            <input type="text" id="inputTokenSiswa" placeholder="Wajib diisi sesuai token pengawas" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 uppercase font-mono tracking-widest focus:ring-2 focus:ring-blue-600 outline-none" />
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950 space-y-1.5">
+            <p class="font-bold text-sm text-amber-900">Ketentuan Ujian Akhir Semester Berbasis Online:</p>
+            <ol class="list-decimal ml-4 space-y-1">
+              <li>Ujian berjalan dalam mode layar penuh dan memantau perpindahan tab/keluar aplikasi (batas peringatan <strong id="teksBatasTabInfo">3 kali</strong>; pelanggaran maksimal mengunci ujian otomatis).</li>
+              <li>Aktivitas menyalin teks (<em>copy-paste</em>), klik kanan, dan tangkapan layar (<em>screenshot</em>) diblokir selama ujian berlangsung.</li>
+              <li>Setelah ujian selesai, jumlah benar dan salah soal Pilihan Ganda ditampilkan, sedangkan soal Uraian berstatus <strong>Masih Ditinjau</strong>.</li>
+            </ol>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl shadow transition text-base">
+            Mulai Ujian Sekarang
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HALAMAN PENGERJAAN UJIAN ==================== -->
+    <section id="viewRuangUjian" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-blue-800 mb-1">
+            <span id="ujianBadgeKelas" class="bg-blue-100 px-2.5 py-0.5 rounded">Kelas</span>
+            <span id="ujianBadgeHari" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded">Hari</span>
+            <span class="bg-red-100 text-red-700 px-2.5 py-0.5 rounded">Anti-Nyontek Aktif</span>
+          </div>
+          <h2 id="ujianJudulMapel" class="text-lg font-bold text-slate-900">Mata Pelajaran</h2>
+          <p class="text-xs text-slate-600">Peserta: <strong id="ujianNamaPeserta">-</strong> (<span id="ujianNisnPeserta">-</span>)</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="block text-xs text-slate-500">Pelanggaran Tab</span>
+            <span id="ujianCounterPelanggaran" class="text-sm font-bold text-red-600">0 / 3</span>
+          </div>
+          <div class="bg-slate-900 text-amber-400 font-mono text-xl font-bold px-4 py-2 rounded-lg shadow-inner" id="ujianTimer">
+            00:00
+          </div>
+          <button onclick="konfirmasiKumpulkanUjian()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2.5 rounded-lg shadow transition">
+            Kumpulkan Ujian
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Area Soal -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow border border-slate-200 p-6 flex flex-col justify-between min-h-[420px]">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+              <span id="labelNomorSoal" class="font-bold text-blue-900 text-base">Soal No. 1</span>
+              <span id="labelJenisSoal" class="text-xs font-semibold px-2.5 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200">Pilihan Ganda</span>
+            </div>
+
+            <div id="wadahGambarSoal" class="hidden mb-4">
+              <img id="imgSoalAktif" src="" alt="Gambar Soal" onerror="tanganiErrorGambarSiswa()" class="max-h-64 rounded-lg border border-slate-200 object-contain" />
+              <p id="pesanErrorGambarSiswa" class="hidden text-xs text-red-600 font-medium mt-1">Gambar tidak dapat ditampilkan pada perangkat ini.</p>
+            </div>
+
+            <div id="teksPertanyaanAktif" class="text-slate-900 text-base leading-relaxed whitespace-pre-line mb-6 font-medium"></div>
+
+            <div id="wadahInputJawaban" class="space-y-3"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-6 mt-6 border-t border-slate-200">
+            <button id="btnPrevSoal" onclick="navigasiSoal(-1)" class="px-4 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-sm disabled:opacity-40">
+              ← Sebelumnya
+            </button>
+            <button id="btnNextSoal" onclick="navigasiSoal(1)" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm disabled:opacity-40">
+              Berikutnya →
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigasi Nomor -->
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 h-fit">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800 text-sm">Navigasi Nomor Soal</h3>
+            <span id="infoProgresTerjawab" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0 Terjawab</span>
+          </div>
+          <div id="gridNavigasiSoal" class="grid grid-cols-5 gap-2 mb-4"></div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600 border-t border-slate-100 pt-3">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> Terjawab</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-900 inline-block"></span> Sedang Dibuka</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum Dijawab</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HALAMAN SELESAI UJIAN ==================== -->
+    <section id="viewSelesaiUjian" class="hidden max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-bold mx-auto">
+          ✓
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Ujian Telah Selesai Dikerjakan</h2>
+          <p class="text-sm text-slate-600 mt-1">Jawaban Anda telah tercatat. Berikut ringkasan hasil pengerjaan ujian Anda.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div id="kartuHasilPG" class="bg-blue-50 border border-blue-200 rounded-xl p-3.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-900">Pilihan Ganda</p>
+            <p id="selesaiRingkasanPG" class="text-sm font-bold text-slate-900 mt-1">-</p>
+            <p id="selesaiDetailPG" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <div id="kartuHasilUraian" class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-900">Soal Uraian</p>
+            <p id="selesaiStatusUraian" class="text-sm font-bold text-amber-950 mt-1">-</p>
+            <p id="selesaiDetailUraian" class="text-xs text-amber-800 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 text-left text-sm space-y-2">
+          <div class="flex justify-between"><span class="text-slate-500">Nama Peserta:</span><strong id="selesaiNama">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">NISN:</span><strong id="selesaiNisn">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Kelas / Hari:</span><strong id="selesaiKelasHari">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Mata Pelajaran:</span><strong id="selesaiMapel">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Status Pengumpulan:</span><strong id="selesaiStatus" class="text-emerald-700">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Waktu Selesai:</span><strong id="selesaiWaktu">-</strong></div>
+        </div>
+
+        <div id="statusKirimSheetSelesai" class="text-xs font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-lg p-2.5">
+          Mengirim data jawaban ke Google Sheets...
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="kirimUlangAntrean()" class="px-4 py-2.5 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold text-sm">
+            Kirim Ulang ke Google Sheets
+          </button>
+          <button onclick="kembaliKePortal()" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm">
+            Kembali ke Halaman Awal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. DASBOR ADMIN ==================== -->
+    <section id="viewAdmin" class="hidden space-y-5">
+      <div class="bg-white rounded-xl shadow border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-blue-950">Dasbor Pengelola & Pengawas</h2>
+          <p class="text-xs text-slate-600">Panel Admin — UPTD SPF SMP N 1 KUTA BAHARU</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs bg-amber-100 text-amber-900 font-semibold px-3 py-1.5 rounded-lg">
+            Antrean Kirim: <strong id="adminAntreanCount">0</strong>
+          </span>
+          <button type="button" onclick="tarikDataDariGoogleSheets('semua', this)" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-semibold px-3 py-1.5 rounded-lg border border-indigo-200">
+            ↓ Tarik dari Sheets
+          </button>
+          <button type="button" onclick="segarkanSemuaDataAdmin()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold px-3 py-1.5 rounded-lg border border-emerald-200">
+            Segarkan Lokal
+          </button>
+          <button type="button" onclick="kirimUlangAntrean()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold px-3 py-1.5 rounded-lg border border-blue-200">
+            Kirim Ulang Antrean
+          </button>
+          <button type="button" onclick="keluarAdmin()" class="text-xs bg-red-600 hover:bg-red-700 text-white font-semibold px-3.5 py-1.5 rounded-lg">
+            Keluar Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Admin -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="bukaTabAdmin('tabPaket')" id="btn-tabPaket" class="tab-btn active px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Paket Ujian & Token</button>
+        <button onclick="bukaTabAdmin('tabSoal')" id="btn-tabSoal" class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Bank Soal & Impor Teks (.txt)</button>
+        <button onclick="bukaTabAdmin('tabPantau')" id="btn-tabPantau" class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Pemantauan & Pelanggaran</button>
+        <button onclick="bukaTabAdmin('tabRekap')" id="btn-tabRekap" class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Rekap Nilai</button>
+        <button onclick="bukaTabAdmin('tabBarcode')" id="btn-tabBarcode" class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Link & Barcode Siswa</button>
+        <button onclick="bukaTabAdmin('tabPengaturan')" id="btn-tabPengaturan" class="tab-btn px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold transition">Pengaturan</button>
+      </div>
+
+      <!-- TAB 1: PAKET UJIAN & TOKEN -->
+      <div id="tabPaket" class="admin-tab space-y-5">
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900">Tambah Paket Soal Ujian per Kelas & Hari</h3>
+              <p class="text-xs text-slate-500">Pisahkan mata pelajaran berdasarkan hari ujian agar daftar pilihan siswa tidak menumpuk.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="tarikDataDariGoogleSheets('paket_soal', this)" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg shadow-sm">
+                ↓ Tarik Paket & Soal dari Sheets
+              </button>
+              <button onclick="salinSemuaToken()" class="text-xs bg-blue-900 hover:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-lg">
+                Salin Semua Token
+              </button>
+              <button onclick="acakSemuaToken()" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg">
+                Acak Semua Token
+              </button>
+              <button type="button" onclick="uploadPaketDanSoalKeSheets('semua')" id="btnUploadSemuaKeSheets" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1">
+                <span>↑ Upload Semua Paket & Soal ke Google Sheets</span>
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="simpanPaketBaru(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+              <select id="adminPaketKelas" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                <option value="VII (Tujuh)">VII (Tujuh)</option>
+                <option value="VIII (Delapan)">VIII (Delapan)</option>
+                <option value="IX (Sembilan)">IX (Sembilan)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hari Ujian *</label>
+              <input type="text" id="adminPaketHari" required placeholder="Contoh: Senin" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran *</label>
+              <input type="text" id="adminPaketMapel" required placeholder="Contoh: Bahasa Indonesia" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Menit) *</label>
+              <input type="number" id="adminPaketDurasi" required value="60" min="5" max="240" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Token *</label>
+              <div class="flex gap-1">
+                <input type="text" id="adminPaketToken" required placeholder="ABC123" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm uppercase font-mono" />
+                <button type="button" onclick="document.getElementById('adminPaketToken').value = buatTokenAcak()" class="px-2.5 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold">Acak</button>
+              </div>
+            </div>
+            <div class="md:col-span-6 flex justify-end pt-1">
+              <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm px-5 py-2 rounded-lg">
+                + Simpan Paket
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 overflow-x-auto">
+          <h3 class="font-bold text-slate-900 mb-3">Daftar Paket Ujian & Token</h3>
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3">Kelas</th>
+                <th class="py-2.5 px-3">Hari Ujian</th>
+                <th class="py-2.5 px-3">Mata Pelajaran</th>
+                <th class="py-2.5 px-3">Durasi</th>
+                <th class="py-2.5 px-3">Kode Token</th>
+                <th class="py-2.5 px-3">Jumlah Soal</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabelDaftarPaket" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: BANK SOAL & IMPOR TEKS (.TXT) -->
+      <div id="tabSoal" class="admin-tab hidden space-y-5">
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900">Pilih Paket Ujian untuk Dikelola Soalnya</h3>
+              <p class="text-xs text-slate-500">Mendukung Pilihan Ganda, Jawaban Ketik Sendiri (Isian Singkat), dan Uraian + Foto (kompresi otomatis) + Impor Teks (.txt).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="selectPaketKelolaSoal" onchange="renderDaftarSoalAdmin()" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold min-w-[260px]">
+                <option value="">-- Pilih Paket Ujian --</option>
+              </select>
+              <button type="button" onclick="tarikDataDariGoogleSheets('paket_soal', this)" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                ↓ Tarik Soal dari Sheets
+              </button>
+              <button type="button" onclick="uploadSoalPaketTerpilihKeSheets(this)" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                ↑ Upload Paket & Soal Ini ke Google Sheets
+              </button>
+            </div>
+          </div>
+
+          <!-- Impor Teks (.txt) -->
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-blue-950 max-w-2xl">
+              <p class="font-bold text-sm text-blue-900">Impor Soal dari File Teks (.txt)</p>
+              <p class="mt-0.5">Pisahkan setiap blok soal dengan baris kosong. Format: <code>SOAL: ...</code>, <code>TIPE: PG | ISIAN | URAIAN</code>, dan <code>A: ...</code> s.d <code>D: ...</code> (tanpa perlu menulis kunci di file `.txt`). Kunci jawaban bisa diklik langsung atau diisi massal setelah diimpor.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="unduhContohFormatTeks()" class="px-3 py-2 rounded-lg bg-white border border-blue-300 text-blue-900 text-xs font-semibold hover:bg-blue-100">
+                Unduh Contoh Format (.txt)
+              </button>
+              <label class="px-3.5 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold cursor-pointer">
+                Pilih File Teks (.txt)
+                <input type="file" accept=".txt,text/plain" onchange="imporSoalTeks(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Form Tambah Soal Manual -->
+          <form onsubmit="simpanButirSoal(event)" class="border-t border-slate-200 pt-4 space-y-3">
+            <h4 class="font-bold text-sm text-slate-800">Tambah Butir Soal Baru</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Soal *</label>
+                <select id="formJenisSoal" onchange="ubahTampilanFormSoal()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                  <option value="PG">Pilihan Ganda</option>
+                  <option value="ISIAN">Jawaban Ketik Sendiri (Isian Singkat)</option>
+                  <option value="URAIAN">Uraian / Esai</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Pendukung Soal (Opsional)</label>
+                <input type="file" id="formFotoSoal" accept="image/*" onchange="previewFotoSoal(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:text-slate-800 file:font-semibold" />
+                <p id="infoKompresiFotoForm" class="text-[11px] text-slate-500 mt-1">Foto otomatis dikompresi agar ringan dibuka di HP siswa.</p>
+              </div>
+              <div id="boxPreviewFotoForm" class="hidden flex items-center gap-2">
+                <img id="imgPreviewFotoForm" src="" class="h-12 w-12 object-cover rounded border" />
+                <button type="button" onclick="hapusFotoForm()" class="text-xs text-red-600 font-semibold">Hapus Foto</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pertanyaan / Teks Soal *</label>
+              <textarea id="formPertanyaanSoal" rows="3" required placeholder="Tuliskan pertanyaan di sini..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+            </div>
+
+            <div id="blokOpsiPG" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi A *</label>
+                <input type="text" id="formOpsiA" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi B *</label>
+                <input type="text" id="formOpsiB" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi C *</label>
+                <input type="text" id="formOpsiC" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi D *</label>
+                <input type="text" id="formOpsiD" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kunci Jawaban Benar *</label>
+                <select id="formKunciPG" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="blokKunciIsian" class="hidden">
+              <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                Soal isian singkat / uraian akan dijawab bebas oleh siswa dan otomatis dikirim ke kolom <strong>Jawaban Esai</strong> pada Google Sheets (disertai nomor soal).
+              </p>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-lg">
+                Simpan Butir Soal
+              </button>
+              <button type="button" onclick="bersihkanFormSoal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm px-4 py-2 rounded-lg">
+                Bersihkan Form
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900">Daftar Soal & Atur Kunci Jawaban Cepat</h3>
+            <span id="badgeBelumAdaKunci" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              Ada soal PG yang belum diatur kunci jawabannya
+            </span>
+          </div>
+
+          <div id="boxInputKunciMassal" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-emerald-950">
+              <p class="font-bold text-emerald-900">Input Kunci Jawaban Massal (Pilihan Ganda)</p>
+              <p class="mt-0.5">Ketik urutan kunci sesuai nomor soal PG (contoh: <code>C A B D</code> atau <code>CABD</code>), lalu klik Terapkan.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+              <input type="text" id="inputKunciMassal" placeholder="Contoh: A B C D A..." class="px-3 py-1.5 rounded-lg border border-emerald-300 text-sm uppercase font-mono tracking-wider bg-white min-w-[210px]" />
+              <button type="button" onclick="terapkanKunciMassal()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                Terapkan Kunci
+              </button>
+            </div>
+          </div>
+
+          <div id="wadahDaftarSoalAdmin" class="space-y-3 text-sm text-slate-600">
+            Silakan pilih paket ujian di atas untuk melihat daftar soal.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PEMANTAUAN & PELANGGARAN -->
+      <div id="tabPantau" class="admin-tab hidden space-y-4">
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900">Pemantauan & Deteksi Pelanggaran Keluar-Masuk Tab</h3>
+              <p class="text-xs text-slate-500">Batas toleransi standar: <strong id="labelToleransiPantau">3 kali</strong> keluar-masuk tab.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-100 text-red-800">Alarm Pengawas: AKTIF</span>
+              <button onclick="bunyikanAlarmPengawas()" class="text-xs bg-slate-800 hover:bg-slate-900 text-white font-semibold px-3 py-1.5 rounded-lg">
+                Tes Suara Alarm
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <span class="text-xs text-slate-500">Total Tercatat</span>
+              <p id="statTotalTercatat" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+              <span class="text-xs text-amber-800">Ada Pelanggaran Tab</span>
+              <p id="statAdaPelanggaran" class="text-2xl font-bold text-amber-700 mt-1">0</p>
+            </div>
+            <div class="bg-red-50 border border-red-200 rounded-xl p-3.5">
+              <span class="text-xs text-red-800">Terkunci (Maks Pelanggaran)</span>
+              <p id="statTerkunci" class="text-2xl font-bold text-red-700 mt-1">0</p>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+              <span class="text-xs text-emerald-800">Selesai Normal</span>
+              <p id="statSelesaiNormal" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3">Nama Siswa</th>
+                  <th class="py-2.5 px-3">NISN</th>
+                  <th class="py-2.5 px-3">Kelas</th>
+                  <th class="py-2.5 px-3">Mata Pelajaran</th>
+                  <th class="py-2.5 px-3">Pelanggaran Tab</th>
+                  <th class="py-2.5 px-3">Waktu</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tabelPantauPelanggaran" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: REKAP NILAI -->
+      <div id="tabRekap" class="admin-tab hidden space-y-4">
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900">Rekap Nilai Pilihan Ganda & Jawaban Esai</h3>
+              <p class="text-xs text-slate-500">Data dikirim ke Google Sheets &amp; tersimpan lokal serta bisa ditarik dari Sheets atau diekspor ke Excel (.xlsx).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="tarikDataDariGoogleSheets('rekap', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+                ↓ Tarik Rekap dari Sheets
+              </button>
+              <button type="button" onclick="renderTabelRekap()" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+                Segarkan Rekap
+              </button>
+              <button type="button" onclick="eksporRekapExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+                Ekspor Excel (.xlsx)
+              </button>
+              <button type="button" onclick="hapusSemuaRekap()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">
+                Hapus Rekap Lokal
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <select id="filterRekapKelas" onchange="renderTabelRekap()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="">Semua Kelas</option>
+              <option value="VII (Tujuh)">VII (Tujuh)</option>
+              <option value="VIII (Delapan)">VIII (Delapan)</option>
+              <option value="IX (Sembilan)">IX (Sembilan)</option>
+            </select>
+            <select id="filterRekapHari" onchange="renderTabelRekap()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="">Semua Hari</option>
+            </select>
+            <select id="filterRekapMapel" onchange="renderTabelRekap()" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="">Semua Mata Pelajaran</option>
+            </select>
+            <input type="text" id="filterRekapCari" oninput="renderTabelRekap()" placeholder="Cari Nama / NISN..." class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3">Waktu</th>
+                  <th class="py-2.5 px-3">Nama Siswa</th>
+                  <th class="py-2.5 px-3">NISN</th>
+                  <th class="py-2.5 px-3">Kelas</th>
+                  <th class="py-2.5 px-3">Hari</th>
+                  <th class="py-2.5 px-3">Mata Pelajaran</th>
+                  <th class="py-2.5 px-3">Nilai Pilihan Ganda</th>
+                  <th class="py-2.5 px-3">Pelanggaran</th>
+                  <th class="py-2.5 px-3">Jawaban Esai</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabelRekapNilai" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: LINK & BARCODE SISWA -->
+      <div id="tabBarcode" class="admin-tab hidden">
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-6 max-w-2xl space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900">Link & Barcode (QR Code) Akses HP Siswa</h3>
+            <p class="text-xs text-slate-500 mt-1">Pastikan URL mengarah ke alamat hosting publik (seperti GitHub Pages: <code>https://username.github.io/nama-repo/</code>) agar dapat dibuka di browser HP siswa.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="url" id="inputUrlPublik" oninput="perbaruiQrCode()" placeholder="https://username.github.io/cbt-smpn1/" class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+            <button onclick="salinUrlPublik()" class="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold rounded-lg">
+              Salin Link
+            </button>
+          </div>
+
+          <p id="peringatanFileLokal" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-lg">
+            Saat ini halaman dibuka dari file lokal (<code>file://</code>). Barcode dari file lokal tidak bisa diakses lewat jaringan HP lain—masukkan link GitHub Pages / hosting Anda pada kolom di atas.
+          </p>
+
+          <div class="text-xs text-slate-600">
+            Tautan Aktif: <strong id="labelTautanAktif" class="text-blue-900 break-all">-</strong>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center bg-slate-50">
+            <div id="wadahQrCode" class="bg-white p-3 rounded-lg shadow-sm"></div>
+            <p class="text-xs font-semibold text-slate-600 mt-3">Scan QR Code di Browser HP Siswa</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: PENGATURAN -->
+      <div id="tabPengaturan" class="admin-tab hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4">
+          <h3 class="font-bold text-slate-900">Pengaturan Ujian & Google Sheets</h3>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950">
+            <strong>Google Sheets 2-Arah Aktif:</strong> Mendukung pengiriman (<em>upload</em>) rekap nilai, paket ujian, dan bank soal ke Google Sheets serta penarikan (<em>pull/GET</em>) data kembali dari Google Sheets ke aplikasi.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Maksimal Keluar-Masuk Tab (Default: 3)</label>
+            <input type="number" id="setBatasTab" min="1" max="10" value="3" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div class="flex items-start gap-2.5">
+            <input type="checkbox" id="setWajibToken" checked class="mt-1 rounded border-slate-300" />
+            <label for="setWajibToken" class="text-xs text-slate-700">
+              <strong class="block text-sm text-slate-900">Wajibkan Kode Token Ujian</strong>
+              Siswa harus memasukkan kode token yang sesuai sebelum mulai ujian.
+            </label>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">URL Google Apps Script Web App (Google Sheets Tersambung)</label>
+            <input type="url" id="setUrlAppsScript" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            <p class="text-xs text-slate-500 mt-1">Digunakan untuk menyimpan rekap nilai, meng-upload <strong>Paket Ujian</strong> &amp; <strong>Bank Soal</strong>, serta menarik data dari Google Sheets.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="simpanPengaturanSistem()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold text-sm px-4 py-2 rounded-lg">
+              Simpan Pengaturan
+            </button>
+            <button type="button" onclick="tarikDataDariGoogleSheets('semua', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2 rounded-lg">
+              ↓ Tarik Data dari Sheets
+            </button>
+            <button type="button" onclick="uploadPaketDanSoalKeSheets('semua', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-lg">
+              ↑ Upload Semua Paket & Soal ke Sheets
+            </button>
+            <button type="button" onclick="bukaModalKodeAppsScript()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs px-3 py-2 rounded-lg">
+              Lihat Kode Apps Script Sheets
+            </button>
+          </div>
+          <p id="statusUploadSheets" class="text-xs text-emerald-800 font-medium hidden"></p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-4 h-fit">
+          <h3 class="font-bold text-slate-900">Ganti Password Admin</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Saat Ini *</label>
+            <input type="password" id="passLama" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (Min. 4 Karakter) *</label>
+            <input type="password" id="passBaru" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Baru *</label>
+            <input type="password" id="passKonfirmasi" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <button onclick="gantiPasswordAdmin()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm px-4 py-2 rounded-lg">
+            Perbarui Password Admin
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-5 space-y-3 lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900">Unduh File HTML Siap Tanam Soal (Dari Data Aktif)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Sekali klik untuk mengunduh file HTML baru yang sudah tertanam paket &amp; soal terbaru (termasuk foto soal)—siap langsung di-upload ke GitHub Pages agar tampil di HP siswa.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="unduhHtmlTertanamSoal()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                Unduh HTML (Data Saat Ini)
+              </button>
+            </div>
+          </div>
+          <p id="statusUnduhHtmlSoal" class="text-xs text-slate-500"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="modalLoginAdmin" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Login Admin</h3>
+        <button onclick="tutupModalLoginAdmin()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
+      </div>
+      <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Masukkan Password Admin</label>
+          <input type="password" id="inputPasswordAdmin" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="tutupModalLoginAdmin()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PAKET UJIAN & TOKEN -->
+  <div id="modalEditPaket" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Edit Paket Ujian & Token</h3>
+        <button type="button" onclick="tutupModalEditPaket()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
+      </div>
+      <form onsubmit="simpanPerubahanEditPaket(event)" class="space-y-3">
+        <input type="hidden" id="editPaketId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+            <select id="editPaketKelas" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="VII (Tujuh)">VII (Tujuh)</option>
+              <option value="VIII (Delapan)">VIII (Delapan)</option>
+              <option value="IX (Sembilan)">IX (Sembilan)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hari Ujian *</label>
+            <input type="text" id="editPaketHari" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran *</label>
+          <input type="text" id="editPaketMapel" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi (Menit) *</label>
+            <input type="number" id="editPaketDurasi" required min="5" max="240" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Token *</label>
+            <div class="flex gap-1">
+              <input type="text" id="editPaketToken" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm uppercase font-mono" />
+              <button type="button" onclick="document.getElementById('editPaketToken').value = buatTokenAcak()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold">Acak</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="tutupModalEditPaket()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT SOAL & ATUR KUNCI JAWABAN -->
+  <div id="modalEditSoal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Edit Soal & Atur Kunci Jawaban</h3>
+        <button type="button" onclick="tutupModalEditSoal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
+      </div>
+      <form onsubmit="simpanPerubahanEditSoal(event)" class="space-y-3">
+        <input type="hidden" id="editSoalId" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Soal *</label>
+            <select id="editJenisSoal" onchange="ubahTampilanEditSoal()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="PG">Pilihan Ganda</option>
+              <option value="ISIAN">Jawaban Ketik Sendiri (Isian Singkat)</option>
+              <option value="URAIAN">Uraian / Esai</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ganti / Tambah Foto Soal (Opsional)</label>
+            <input type="file" id="editFotoSoal" accept="image/*" onchange="previewFotoEditSoal(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 file:text-slate-800 file:font-semibold" />
+            <p id="infoKompresiFotoEdit" class="text-[11px] text-slate-500 mt-1">Foto otomatis dikompresi agar ringan dibuka di HP siswa.</p>
+          </div>
+        </div>
+
+        <div id="boxPreviewFotoEdit" class="hidden flex items-center gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          <img id="imgPreviewFotoEdit" src="" class="h-16 w-16 object-cover rounded border" />
+          <button type="button" onclick="hapusFotoEdit()" class="text-xs text-red-600 font-semibold hover:underline">Hapus Foto Soal</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pertanyaan / Teks Soal *</label>
+          <textarea id="editPertanyaanSoal" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+        </div>
+
+        <div id="editBlokOpsiPG" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi A *</label>
+            <input type="text" id="editOpsiA" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi B *</label>
+            <input type="text" id="editOpsiB" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi C *</label>
+            <input type="text" id="editOpsiC" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Opsi D *</label>
+            <input type="text" id="editOpsiD" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div class="md:col-span-2 bg-amber-50 border border-amber-200 p-3 rounded-xl">
+            <label class="block text-xs font-bold text-amber-950 mb-1">Kunci Jawaban Benar *</label>
+            <select id="editKunciPG" class="w-full px-3 py-2 rounded-lg border border-amber-400 text-sm bg-white font-semibold">
+              <option value="">-- Pilih Kunci Jawaban (A / B / C / D) --</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="tutupModalEditSoal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PERINGATAN PELANGGARAN -->
+  <div id="modalPeringatanTab" class="hidden fixed inset-0 bg-red-950/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border-4 border-red-600">
+      <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl font-extrabold mx-auto">!</div>
+      <h3 class="text-xl font-extrabold text-red-700">PERINGATAN PELANGGARAN UJIAN!</h3>
+      <p class="text-sm text-slate-700">Terdeteksi perpindahan tab atau keluar dari halaman ujian.</p>
+      <p id="teksCounterModalTab" class="text-base font-bold text-red-900 bg-red-50 py-2 rounded-lg border border-red-200">
+        Peringatan Keluar-Masuk Tab: 1 dari 3
+      </p>
+      <p class="text-xs text-slate-500">Jika mencapai batas maksimal peringatan, ujian akan dikunci dan dikumpulkan secara otomatis.</p>
+      <button onclick="tutupModalPeringatanTab()" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm">
+        Saya Mengerti & Lanjutkan Ujian
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL JAWABAN -->
+  <div id="modalDetailJawaban" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-lg text-slate-900">Detail Jawaban Siswa</h3>
+        <button onclick="document.getElementById('modalDetailJawaban').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
+      </div>
+      <div id="isiModalDetailJawaban" class="overflow-y-auto space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KODE GOOGLE APPS SCRIPT -->
+  <div id="modalKodeAppsScript" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900">Kode Google Apps Script (2-Arah: Tarik &amp; Kirim Data Sheets)</h3>
+          <p class="text-xs text-slate-500">Salin dan tempel kode ini ke <strong>Ekstensi → Apps Script</strong> di Google Sheets Anda, lalu klik <strong>Terapkan (Deploy) → Web App</strong> (Akses: <em>Siapa saja / Anyone</em>).</p>
+        </div>
+        <button type="button" onclick="tutupModalKodeAppsScript()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">×</button>
+      </div>
+      <div class="overflow-y-auto flex-1 bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono leading-relaxed">
+        <pre id="preKodeAppsScript" class="whitespace-pre-wrap select-all">function doGet(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var mode = (e && e.parameter && e.parameter.mode) ? String(e.parameter.mode) : 'semua';
+
+    var paketList = [];
+    var sheetPaket = ss.getSheetByName('Paket_Ujian');
+    if (sheetPaket && sheetPaket.getLastRow() > 1) {
+      var rowsPaket = sheetPaket.getDataRange().getValues();
+      for (var i = 1; i &lt; rowsPaket.length; i++) {
+        var r = rowsPaket[i];
+        if (!r[0]) continue;
+        paketList.push({
+          id: String(r[0]),
+          kelas: String(r[1] || ''),
+          hari: String(r[2] || ''),
+          mapel: String(r[3] || ''),
+          durasi: Number(r[4]) || 60,
+          token: String(r[5] || '').toUpperCase()
+        });
+      }
+    }
+
+    var soalList = [];
+    var sheetSoal = ss.getSheetByName('Bank_Soal');
+    if (sheetSoal && sheetSoal.getLastRow() > 1) {
+      var rowsSoal = sheetSoal.getDataRange().getValues();
+      for (var j = 1; j &lt; rowsSoal.length; j++) {
+        var s = rowsSoal[j];
+        if (!s[0] || !s[1]) continue;
+        soalList.push({
+          id: String(s[0]),
+          paketId: String(s[1]),
+          urutan: Number(s[5]) || j,
+          jenis: String(s[6] || 'PG').toUpperCase(),
+          pertanyaan: String(s[7] || ''),
+          opsiA: String(s[8] || ''),
+          opsiB: String(s[9] || ''),
+          opsiC: String(s[10] || ''),
+          opsiD: String(s[11] || ''),
+          kunci: String(s[12] || '').toUpperCase(),
+          imageData: ''
+        });
+      }
+    }
+
+    var rekapList = [];
+    if (mode === 'semua' || mode === 'rekap') {
+      var sheets = ss.getSheets();
+      var abaikan = { 'Paket_Ujian': true, 'Bank_Soal': true };
+      for (var k = 0; k &lt; sheets.length; k++) {
+        var sh = sheets[k];
+        var namaSheet = sh.getName();
+        if (abaikan[namaSheet] || sh.getLastRow() &lt;= 1) continue;
+        var dataSheet = sh.getDataRange().getValues();
+        var header = dataSheet[0].map(function(h) { return String(h).trim().toLowerCase(); });
+        var idxWaktu = header.indexOf('waktu');
+        var idxNama = header.indexOf('nama siswa');
+        var idxNisn = header.indexOf('nisn');
+        var idxKelas = header.indexOf('kelas');
+        var idxHari = header.indexOf('hari');
+        var idxMapel = header.indexOf('mata pelajaran');
+        var idxNilai = header.indexOf('nilai pilihan ganda');
+        var idxLanggar = header.indexOf('pelanggaran');
+        var idxEsai = header.indexOf('jawaban esai');
+
+        if (idxNama === -1 && idxNisn === -1) continue;
+        for (var rowIdx = 1; rowIdx &lt; dataSheet.length; rowIdx++) {
+          var row = dataSheet[rowIdx];
+          var namaVal = idxNama >= 0 ? String(row[idxNama] || '') : '';
+          var nisnVal = idxNisn >= 0 ? String(row[idxNisn] || '') : '';
+          if (!namaVal && !nisnVal) continue;
+          var waktuVal = idxWaktu >= 0 ? String(row[idxWaktu] || '') : '';
+          var kelasVal = idxKelas >= 0 ? String(row[idxKelas] || '') : '';
+          var hariVal = idxHari >= 0 ? String(row[idxHari] || '') : '';
+          var mapelVal = idxMapel >= 0 ? String(row[idxMapel] || '') : '';
+          var nilaiVal = idxNilai >= 0 ? String(row[idxNilai] || '-') : '-';
+          var langgarVal = idxLanggar >= 0 ? String(row[idxLanggar] || '0x') : '0x';
+          var esaiVal = idxEsai >= 0 ? String(row[idxEsai] || '-') : '-';
+          var matchLanggar = langgarVal.match(/(\d+)/);
+          var jmlLanggar = matchLanggar ? parseInt(matchLanggar[1], 10) : 0;
+          var statusVal = langgarVal.toLowerCase().indexOf('terkunci') !== -1
+            ? 'Terkunci (' + jmlLanggar + 'x Pelanggaran Tab)'
+            : (langgarVal.toLowerCase().indexOf('waktu habis') !== -1 ? 'Selesai Otomatis (Waktu Habis)' : 'Selesai Normal');
+
+          rekapList.push({
+            id: 'sheet-' + namaSheet + '-' + (rowIdx + 1) + '-' + Utilities.base64EncodeWebSafe(nisnVal + '-' + waktuVal).slice(0, 12),
+            waktu: waktuVal,
+            nama: namaVal,
+            nisn: nisnVal,
+            kelas: kelasVal,
+            hari: hariVal,
+            mapel: mapelVal,
+            nilaiPG: nilaiVal,
+            pelanggaran: langgarVal,
+            jumlahPelanggaran: jmlLanggar,
+            status: statusVal,
+            jawabanEsai: esaiVal,
+            rincianLengkap: ['Sumber: Google Sheets (' + namaSheet + ' baris ' + (rowIdx + 1) + ')']
+          });
+        }
+      }
+    }
+
+    var payload = {
+      status: 'success',
+      paketList: mode === 'rekap' ? [] : paketList,
+      soalList: mode === 'rekap' ? [] : soalList,
+      rekapList: mode === 'paket_soal' ? [] : rekapList
+    };
+
+    if (e && e.parameter && e.parameter.callback) {
+      return ContentService.createTextOutput(e.parameter.callback + '(' + JSON.stringify(payload) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(JSON.stringify(payload))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var data = JSON.parse(e.postData.contents);
+    var action = data.action || 'simpan_rekap';
+
+    if (action === 'upload_paket_soal') {
+      var sheetPaket = ss.getSheetByName('Paket_Ujian') || ss.insertSheet('Paket_Ujian');
+      if (sheetPaket.getLastRow() === 0) {
+        sheetPaket.appendRow(['ID Paket', 'Kelas', 'Hari Ujian', 'Mata Pelajaran', 'Durasi (Menit)', 'Kode Token', 'Jumlah Soal', 'Waktu Upload']);
+        sheetPaket.getRange(1, 1, 1, 8).setFontWeight('bold');
+      }
+      var paketList = data.paketList || [];
+      var existingPaket = sheetPaket.getDataRange().getValues();
+      var paketRowMap = {};
+      for (var i = 1; i &lt; existingPaket.length; i++) {
+        paketRowMap[String(existingPaket[i][0])] = i + 1;
+      }
+      paketList.forEach(function(p) {
+        var rowData = [p.id, p.kelas, p.hari, p.mapel, p.durasi, p.token, p.jumlahSoal, data.waktuUpload || ''];
+        if (paketRowMap[p.id]) {
+          sheetPaket.getRange(paketRowMap[p.id], 1, 1, rowData.length).setValues([rowData]);
+        } else {
+          sheetPaket.appendRow(rowData);
+        }
+      });
+
+      var sheetSoal = ss.getSheetByName('Bank_Soal') || ss.insertSheet('Bank_Soal');
+      if (sheetSoal.getLastRow() === 0) {
+        sheetSoal.appendRow(['ID Soal', 'ID Paket', 'Kelas', 'Hari', 'Mata Pelajaran', 'No Urut', 'Jenis Soal', 'Pertanyaan', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Kunci Jawaban', 'Ada Gambar', 'Waktu Upload']);
+        sheetSoal.getRange(1, 1, 1, 15).setFontWeight('bold');
+      }
+      var soalList = data.soalList || [];
+      var existingSoal = sheetSoal.getDataRange().getValues();
+      var soalRowMap = {};
+      for (var j = 1; j &lt; existingSoal.length; j++) {
+        soalRowMap[String(existingSoal[j][0])] = j + 1;
+      }
+      soalList.forEach(function(s) {
+        var rowSoal = [
+          s.id, s.paketId, s.kelas || '', s.hari || '', s.mapel || '',
+          s.urutan || '', s.jenis || 'PG', s.pertanyaan || '',
+          s.opsiA || '', s.opsiB || '', s.opsiC || '', s.opsiD || '',
+          s.kunci || '', s.adaGambar ? 'Ya' : 'Tidak', data.waktuUpload || ''
+        ];
+        if (soalRowMap[s.id]) {
+          sheetSoal.getRange(soalRowMap[s.id], 1, 1, rowSoal.length).setValues([rowSoal]);
+        } else {
+          sheetSoal.appendRow(rowSoal);
+        }
+      });
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'success',
+        paketUploaded: paketList.length,
+        soalUploaded: soalList.length
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheetName = data.sheetName || 'Rekap_Nilai';
+    var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['Waktu', 'Nama Siswa', 'NISN', 'Kelas', 'Hari', 'Mata Pelajaran', 'Nilai Pilihan Ganda', 'Pelanggaran', 'Jawaban Esai']);
+      sheet.getRange(1, 1, 1, 9).setFontWeight('bold');
+    }
+    sheet.appendRow([
+      data.waktu, data.nama, data.nisn, data.kelas, data.hari,
+      data.mapel, data.nilaiPG, data.pelanggaran, data.jawabanEsai
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="salinKodeAppsScript(this)" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold">
+          Salin Kode Script
+        </button>
+        <button type="button" onclick="tutupModalKodeAppsScript()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cbt_smpn1_kutabaharu_sheets_v3';
+
+    const defaultData = {
+      pengaturan: {
+        passwordAdmin: 'admin123',
+        batasTab: 3,
+        wajibToken: true,
+        urlAppsScript: 'https://script.google.com/macros/s/AKfycbw1S8AOYdtG6aULoN3rhSTFtjmKyGWb3fKHt84bjyC_dRxUNYp7yzgzv9r32Qt8qVAbxA/exec',
+        urlPublik: ''
+      },
+      paketList: [
+        {
+          id: 'pkt-1795506119589',
+          kelas: 'VII (Tujuh)',
+          hari: 'Senin',
+          mapel: 'TULISAN ARAB MELAYU',
+          durasi: 60,
+          token: 'KKFPJ3'
+        },
+        {
+          id: 'pkt-1795506158939',
+          kelas: 'VIII (Delapan)',
+          hari: 'Senin',
+          mapel: 'TULISAN ARAB MELAYU',
+          durasi: 60,
+          token: 'AC5CM8'
+        }
+      ],
+      soalList: [
+        {
+          id: 'soal-1795506301674',
+          paketId: 'pkt-1795506119589',
+          urutan: 1,
+          jenis: 'PG',
+          imageData: '',
+          pertanyaan: 'Huruf Jawi untuk bunyi "pa" adalah...',
+          opsiA: 'ف',
+          opsiB: 'ب',
+          opsiC: 'ڤ',
+          opsiD: 'ت',
+          kunci: 'C'
+        },
+        {
+          id: 'soal-1795506430632',
+          paketId: 'pkt-1795506119589',
+          urutan: 2,
+          jenis: 'PG',
+          imageData: '',
+          pertanyaan: 'Huruf Jawi untuk bunyi "ca" adalah...',
+          opsiA: 'چ',
+          opsiB: 'ج',
+          opsiC: 'ح',
+          opsiD: 'خ',
+          kunci: 'A'
+        },
+        {
+          id: 'soal-1795506720227',
+          paketId: 'pkt-1795506158939',
+          urutan: 1,
+          jenis: 'ISIAN',
+          imageData: '',
+          pertanyaan: 'Siapa nama bupati Aceh Singkil?',
+          opsiA: '',
+          opsiB: '',
+          opsiC: '',
+          opsiD: '',
+          kunci: ''
+        }
+      ],
+      rekapList: [],
+      antreanKirim: []
+    };
+
+    const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    let appData = rawStored ? {
+      ...defaultData,
+      ...rawStored,
+      pengaturan: { ...defaultData.pengaturan, ...(rawStored.pengaturan || {}) },
+      paketList: Array.isArray(rawStored.paketList) ? rawStored.paketList : defaultData.paketList,
+      soalList: Array.isArray(rawStored.soalList) ? rawStored.soalList : defaultData.soalList,
+      rekapList: Array.isArray(rawStored.rekapList) ? rawStored.rekapList : [],
+      antreanKirim: Array.isArray(rawStored.antreanKirim) ? rawStored.antreanKirim : []
+    } : defaultData;
+
+    function simpanData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        console.warn('localStorage penuh atau tidak tersedia:', err);
+      }
+      perbaruiBadgeSync();
+    }
+
+    function ambilSoalPaketTerurut(paketId) {
+      const daftar = (appData.soalList || []).filter(s => s.paketId === paketId);
+      return daftar
+        .map((s, idx) => ({
+          ...s,
+          _idxAsli: idx,
+          urutan: typeof s.urutan === 'number' ? s.urutan : idx + 1
+        }))
+        .sort((a, b) => (a.urutan !== b.urutan ? a.urutan - b.urutan : a._idxAsli - b._idxAsli))
+        .map(({ _idxAsli, ...rest }) => rest);
+    }
+
+    function normalisasiUrutanPaket(paketId) {
+      const terurut = ambilSoalPaketTerurut(paketId);
+      terurut.forEach((item, i) => {
+        const target = appData.soalList.find(s => s.id === item.id);
+        if (target) {
+          target.urutan = i + 1;
+        }
+      });
+    }
+
+    let sesiUjian = null;
+    let timerInterval = null;
+    let fotoFormBase64 = '';
+    let fotoEditBase64 = '';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      simpanData();
+      perbaruiBadgeSync();
+      terapkanPengaturanKeUI();
+      if (window.location.protocol === 'file:') {
+        document.getElementById('peringatanFileLokal').classList.remove('hidden');
+      }
+      if (!appData.pengaturan.urlPublik && window.location.protocol.startsWith('http')) {
+        appData.pengaturan.urlPublik = window.location.href.split('?')[0];
+        simpanData();
+      }
+      document.getElementById('inputUrlPublik').value = appData.pengaturan.urlPublik || '';
+      perbaruiQrCode();
+      tarikDataDariGoogleSheets('paket_soal', null, true);
+    });
+
+    function perbaruiBadgeSync() {
+      const badge = document.getElementById('badgeSyncStatus');
+      const countEl = document.getElementById('adminAntreanCount');
+      if (countEl) countEl.textContent = appData.antreanKirim.length;
+
+      if (appData.antreanKirim.length > 0) {
+        badge.textContent = `Google Sheets (${appData.antreanKirim.length} Antrean)`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500 text-blue-950 font-semibold';
+      } else {
+        badge.textContent = 'Google Sheets Siap';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-600 text-white font-medium';
+      }
+    }
+
+    function terapkanPengaturanKeUI() {
+      const batas = appData.pengaturan.batasTab || 3;
+      document.getElementById('teksBatasTabInfo').textContent = `${batas} kali`;
+      document.getElementById('labelToleransiPantau').textContent = `${batas} kali`;
+      document.getElementById('setBatasTab').value = batas;
+      document.getElementById('setWajibToken').checked = appData.pengaturan.wajibToken;
+      document.getElementById('setUrlAppsScript').value = appData.pengaturan.urlAppsScript || '';
+
+      const grupToken = document.getElementById('grupTokenSiswa');
+      const inputToken = document.getElementById('inputTokenSiswa');
+      if (appData.pengaturan.wajibToken) {
+        grupToken.classList.remove('hidden');
+        inputToken.required = true;
+      } else {
+        grupToken.classList.add('hidden');
+        inputToken.required = false;
+      }
+    }
+
+    // ==================== KOMPRESI FOTO OTOMATIS ====================
+    function kompresiGambarFile(file, maxLebar = 900, kualitas = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {reject(new Error('File bukan gambar yang valid.'));
           return;
         }
         const reader = new FileReader();
